@@ -116,6 +116,11 @@ main h2{font-size:25px;margin:0 0 4px;font-weight:850;letter-spacing:-.4px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin:0 0 10px;box-shadow:var(--shadow-s);animation:rise .22s ease both}
 .cardGrid .item{margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column}
 .cardBody{padding:14px 15px 15px;display:flex;flex-direction:column;flex:1}
+.videoUrlRow{align-items:stretch;margin:4px 0 10px}
+.videoUrlRow input{flex:1 1 auto;min-width:0;margin:0}
+.videoUrlRow .btn{flex:0 0 auto;width:auto;white-space:nowrap;margin:0}
+@media(max-width:500px){.videoUrlRow{flex-direction:column}.videoUrlRow .btn{width:100%}}
+.cardBody .actions .btn{flex:1 1 calc(50% - 4px)}
 .item h4{margin:0 0 5px;font-size:15.5px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
 .item p{margin:3px 0;color:var(--mut);font-size:13px;line-height:1.5;word-break:break-word}
 .item .actions{display:flex;gap:8px;margin-top:auto;padding-top:13px;flex-wrap:wrap}
@@ -358,14 +363,7 @@ body.sheetOpen{overflow:hidden}
         <label>…o enlace https de la portada</label>
         <input id="movPosterUrl" placeholder="https://…/portada.jpg" oninput="Panel.posterUrlTyped()">
         <label>Enlace del video: MP4 directo de Internet Archive</label>
-        <div class="row" style="align-items:stretch"><input id="movVideoUrl" placeholder="https://archive.org/download/…/pelicula.mp4" oninput="Panel.videoUrlTyped()" style="flex:3"><button class="btn ghost small" type="button" onclick="Panel.testVideo()" style="flex:1">Probar video</button></div>
-        <div id="videoTestModal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;display:none;place-items:center;padding:16px">
-          <div style="width:min(920px,100%);background:#111;border:1px solid var(--line);border-radius:16px;padding:14px">
-            <div class="row" style="margin-bottom:10px"><b style="flex:3">Probar video</b><button class="btn ghost small" type="button" onclick="Panel.closeTestVideo()" style="flex:1">Cerrar</button></div>
-            <video id="videoTestPlayer" controls playsinline style="width:100%;max-height:70vh;background:#000;border-radius:10px"></video>
-            <div class="hint" id="videoTestMsg">Si aquí reproduce, en la app también debería reproducir.</div>
-          </div>
-        </div>
+        <div class="row videoUrlRow"><input id="movVideoUrl" placeholder="https://archive.org/download/…/pelicula.mp4" oninput="Panel.videoUrlTyped()"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video</button></div>
         <details class="howto"><summary>¿Cómo sacar el enlace?</summary><p>Sube tu video .mp4 a tu cuenta de archive.org. En la página del video baja hasta <b>Download Options</b>, clic derecho en el archivo <b>MPEG4</b> (o el .mp4 original) → <b>Copiar dirección de enlace</b>. Debe empezar con https://archive.org/download/ y terminar en .mp4.</p></details>
         <p class="coverHint" id="movVideoHint" hidden></p>
         <label>Tráiler: enlace de YouTube o MP4 (opcional)</label><input id="movTrailer" placeholder="https://www.youtube.com/watch?v=… o https://…/trailer.mp4" oninput="Panel.trailerTyped()"><div class="hint" id="movTrailerHint"></div>
@@ -426,6 +424,13 @@ body.sheetOpen{overflow:hidden}
   <div class="row"><button class="btn ghost" onclick="Panel.closeConfirm()">Cancelar</button>
   <button class="btn danger" id="confirmYesBtn" onclick="Panel.runConfirm()">Borrar</button></div>
 </div></div>
+<div id="videoTestModal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;display:none;place-items:center;padding:16px">
+  <div style="width:min(920px,100%);background:#111;border:1px solid var(--line);border-radius:16px;padding:14px">
+    <div class="row" style="margin-bottom:10px"><b style="flex:3">Probar video</b><button class="btn ghost small" type="button" onclick="Panel.closeTestVideo()" style="flex:1">Cerrar</button></div>
+    <video id="videoTestPlayer" controls playsinline style="width:100%;max-height:70vh;background:#000;border-radius:10px"></video>
+    <div class="hint" id="videoTestMsg">Si aquí reproduce, en la app también debería reproducir.</div>
+  </div>
+</div>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -661,13 +666,18 @@ var Panel={
     if(navigator.clipboard&&navigator.clipboard.writeText)
       navigator.clipboard.writeText(text).then(done,fallback);
     else fallback();},
-  openSheet:function(id){$(id).hidden=false;document.body.classList.add("sheetOpen");},
+  openSheet:function(id){$(id).hidden=false;document.body.classList.add("sheetOpen");
+    var card=$(id).querySelector(".formSheetCard");if(card)card.scrollTop=0;},
   closeSheet:function(id){$(id).hidden=true;
     if($("confirmModal").hidden)document.body.classList.remove("sheetOpen");},
   newService:function(){Panel.resetServiceForm();Panel.openSheet("svcFormPanel");},
-  closeServiceForm:function(){Panel.closeSheet("svcFormPanel");},
+  closeServiceForm:function(){Panel.clearMsg("svcMsg");Panel.clearMsg("svcCoverMsg");
+    Panel.closeSheet("svcFormPanel");},
   newMovie:function(){Panel.resetMovieForm();Panel.openSheet("movFormPanel");},
-  closeMovieForm:function(){Panel.closeTestVideo();Panel.closeSheet("movFormPanel");}, cover:{img:null,src:"",file:null,removed:false,dirty:false,previewUrl:""},
+  closeMovieForm:function(){Panel.closeTestVideo();
+    $("movPosterFile").value="";Panel._posterImg=null;Panel._revokeObjUrl("movPoster");
+    Panel.clearMsg("movMsg");var th=$("movTrailerHint");if(th){th.textContent="";th.hidden=true;}
+    Panel.closeSheet("movFormPanel");}, cover:{img:null,src:"",file:null,removed:false,dirty:false,previewUrl:""},
   init:function(){
     ["logo1","logo2","logo3","logo4"].forEach(function(id){var el=$(id);if(el)el.innerHTML=logoSvg();});
     $("sideNav").innerHTML=NAV.map(function(n){
@@ -697,11 +707,14 @@ var Panel={
   },
   testVideo:function(){
     var url=$("movVideoUrl").value.trim().replace(/ /g,"%20");
-    if(!url){Panel.msg("movMsg","Primero pega el enlace del video.");return;}
-    if(/archive\.org\/details\//i.test(url)){Panel.videoUrlTyped();Panel.msg("movMsg","Ese enlace es de la página (details). Pega el directo https://archive.org/download/…/pelicula.mp4");return;}
-    if(Panel.isYouTubeUrl(url)){Panel.msg("movMsg","Es un enlace de YouTube: en la app se reproduce dentro, no hace falta probarlo aquí.");return;}
+    function cerca(t){var hint=$("movVideoHint");
+      if(hint){hint.textContent=t;hint.style.color="#ff5252";hint.style.fontWeight="700";hint.hidden=false;}
+      Panel.toast(t);}
+    if(!url){cerca("Primero pega el enlace del video.");return;}
+    if(/archive\.org\/details\//i.test(url)){Panel.videoUrlTyped();Panel.toast("Ese enlace es de la página (details), no el directo .mp4.");return;}
+    if(Panel.isYouTubeUrl(url)){cerca("Es YouTube: en la app se reproduce dentro, no hace falta probarlo aquí.");return;}
     if(!/^https:\/\//.test(url)||!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)){
-      Panel.msg("movMsg","Pega un enlace directo .mp4 de Internet Archive para probarlo.");return;}
+      cerca("Pega un enlace directo .mp4 de Internet Archive para probarlo.");return;}
     var modal=$("videoTestModal"),player=$("videoTestPlayer");
     $("videoTestMsg").textContent="Cargando… si aquí reproduce, en la app también debería reproducir.";
     player.onerror=function(){$("videoTestMsg").textContent="No reprodujo aquí: revisa que sea el enlace directo .mp4 y que el archivo ya terminó de subirse a Internet Archive.";};
@@ -724,7 +737,7 @@ var Panel={
   videoUrlTyped:function(){
     var hint=$("movVideoHint"); if(!hint) return;
     var v=$("movVideoUrl").value.trim();
-    hint.style.color="";
+    hint.style.color="";hint.style.fontWeight="";
     if(/archive\.org\/details\//i.test(v)){
       hint.textContent="Ese es el enlace de la página, no sirve para la app. Usa el enlace directo del archivo: https://archive.org/download/…/pelicula.mp4 (en Download Options, clic derecho en MPEG4 → Copiar dirección de enlace).";
       hint.style.color="#ff5252";hint.style.fontWeight="700";
@@ -755,6 +768,7 @@ var Panel={
     Panel.toast(cur==="light"?"Tema claro":"Tema oscuro");
   },
   msg:function(id,t,good){var el=$(id);if(!el)return;el.className="msg "+(good?"good":"err");el.textContent=t;},
+  clearMsg:function(id){var el=$(id);if(!el)return;el.className="msg";el.textContent="";},
   saveConfig:function(){
     var url=$("cfgUrl").value.trim().replace(/\/+$/,""), key=$("cfgKey").value.trim();
     if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){Panel.msg("cfgMsg","La URL debe verse así: https://tuproyecto.supabase.co");return;}
@@ -985,14 +999,16 @@ var Panel={
         '<button class="btn small danger" onclick="Panel.deleteService(\''+s.id+'\')">Borrar</button></div></div></div>';
     }).join(""):'<div class="empty">'+(Panel.services.length?"Ningún servicio coincide con tu búsqueda.":"Todavía no hay servicios. Toca “+ Nuevo servicio”.")+'</div>';
   },
-  resetServiceForm:function(){
+  resetServiceForm:function(close){
     $("svcId").value="";$("svcName").value="";$("svcCat").value="";
     $("svcIcon").value="key";$("svcColor").value="#00e676";$("svcActive").checked=true;$("svcPaused").checked=false;
     Panel._revokeObjUrl("svcCover");
     $("svcCoverFile").value="";$("svcCoverUrl").value="";$("svcFocus").value="50";
     Panel.cover={img:null,src:"",file:null,removed:false,dirty:false,previewUrl:""};
     $("svcFormTitle").textContent="Nuevo servicio";
-    Panel.coverPreview();Panel.closeSheet("svcFormPanel");
+    Panel.clearMsg("svcMsg");Panel.clearMsg("svcCoverMsg");
+    Panel.coverPreview();
+    if(close===true)Panel.closeSheet("svcFormPanel");
   },
   editService:function(id){
     var s=Panel.services.filter(function(x){return x.id===id;})[0];if(!s)return;
@@ -1005,6 +1021,7 @@ var Panel={
     $("svcFocus").value=pos?pos[2]:"50";
     Panel.cover={img:null,src:s.cover_url||"",file:null,removed:false,dirty:false,previewUrl:""};
     if(s.cover_url)Panel.coverLoadImage(s.cover_url,false);
+    Panel.clearMsg("svcMsg");Panel.clearMsg("svcCoverMsg");
     Panel.coverPreview();
     $("svcFormTitle").textContent="Editar servicio";
     Panel.openSheet("svcFormPanel");
@@ -1164,7 +1181,7 @@ var Panel={
     }).then(function(){
       Panel._savingService=false;saveBtn.disabled=false;saveBtn.textContent="Guardar servicio";
       var note=Panel._coverNote;Panel._coverNote="";
-      Panel.resetServiceForm();Panel.loadServices();Panel.loadSummary();
+      Panel.resetServiceForm(true);Panel.loadServices();Panel.loadSummary();
       Panel.msg("svcListMsg","Servicio guardado. Ya se ve en la app."+(note?" "+note:""),true);
       Panel.toast("Servicio guardado");
     }).catch(function(e){Panel._savingService=false;saveBtn.disabled=false;saveBtn.textContent="Guardar servicio";
@@ -1176,7 +1193,7 @@ var Panel={
       "Se borra “"+((s&&s.name)||"este servicio")+"” y todas sus cuentas. El historial de entregas se queda guardado.",
       function(){
         Panel.api("/rest/v1/services?id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}})
-        .then(function(){Panel.toast("Servicio borrado");Panel.resetServiceForm();Panel.loadServices();Panel.loadSummary();})
+        .then(function(){Panel.toast("Servicio borrado");Panel.resetServiceForm(true);Panel.loadServices();Panel.loadSummary();})
         .catch(function(e){Panel.toast(Panel.friendlyError(e));});
       });
   },
@@ -1281,7 +1298,7 @@ var Panel={
         : Panel.isYouTubeUrl(m.video_url)?'<span class="pill y">YouTube</span>'
         : '<span class="pill">Enlace https</span>';
       var thumb=src
-        ? '<img class="posterThumb" loading="lazy" decoding="async" src="'+esc(src)+'" alt="" onerror="this.remove()">'
+        ? '<img class="posterThumb" loading="lazy" decoding="async" src="'+esc(src)+'" alt="" onerror="this.outerHTML=\'<div class=&quot;posterThumb posterThumbFallback&quot;></div>\'">'
         : '<div class="posterThumb posterThumbFallback">'+icon("film")+'</div>';
       return '<div class="item" style="animation-delay:'+Math.min(i*40,240)+'ms">'+thumb+
         '<div class="cardBody"><h4>'+esc(m.title)+' '+(scheduled?'<span class="pill y">Programada</span>':m.published?'<span class="pill g">Publicada</span>':'<span class="pill r">Oculta</span>')+' '+linkType+'</h4>'+
@@ -1298,13 +1315,16 @@ var Panel={
     if(m&&m.video_url)Panel.copyText(m.video_url);
     else Panel.toast("Esta película no tiene enlace de video.");
   },
-  resetMovieForm:function(){
+  resetMovieForm:function(close){
     ["movId","movTitle","movGenre","movYear","movDuration","movDesc","movPosterUrl","movVideoUrl","movPublishAt","movTrailer"]
       .forEach(function(id){$(id).value="";});
     Panel._revokeObjUrl("movPoster");Panel.closeTestVideo();
-    $("movPosterFile").value="";Panel._posterImg=null;Panel.posterPreviewShow("");Panel.videoUrlTyped();
+    $("movPosterFile").value="";Panel._posterImg=null;Panel.posterPreviewShow("");
+    Panel.videoUrlTyped();Panel.trailerTyped();
+    Panel.clearMsg("movMsg");
+    var th=$("movTrailerHint");if(th){th.textContent="";th.hidden=true;}
     $("movPublished").checked=true;$("movFormTitle").textContent="Nueva película";
-    Panel.closeSheet("movFormPanel");
+    if(close===true)Panel.closeSheet("movFormPanel");
   },
   editMovie:function(id){
     var m=Panel.movies.filter(function(x){return x.id===id;})[0];if(!m)return;
@@ -1317,7 +1337,9 @@ var Panel={
       return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());})(new Date(m.publish_at)):"";
     $("movTrailer").value=m.trailer_url||"";
     Panel._revokeObjUrl("movPoster");
-    Panel.posterPreviewShow(m.poster_url||"");Panel.videoUrlTyped();
+    $("movPosterFile").value="";Panel._posterImg=null;
+    Panel.clearMsg("movMsg");
+    Panel.posterPreviewShow(Panel.posterSrc(m));Panel.videoUrlTyped();Panel.trailerTyped();
     $("movFormTitle").textContent="Editar película";
     Panel.openSheet("movFormPanel");
   },
@@ -1497,7 +1519,7 @@ var Panel={
     }).then(function(){
       $("movSaveBtn").disabled=false;$("movSaveBtn").textContent="Guardar película";
       var note=Panel._posterNote;Panel._posterNote="";
-      Panel.resetMovieForm();Panel.loadMovies();Panel.loadSummary();
+      Panel.resetMovieForm(true);Panel.loadMovies();Panel.loadSummary();
       Panel.msg("movListMsg","Película guardada. Si está publicada, ya se ve en la app."+(note?" "+note:""),true);
       Panel.toast("Película guardada");
     }).catch(function(e){
