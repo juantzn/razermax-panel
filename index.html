@@ -414,6 +414,7 @@ body.sheetOpen{overflow:hidden}
         <div class="msg" id="setMsg"></div>
       </div>
       <div class="note"><b>Espacio gratis de Supabase:</b> cuentas y textos casi no pesan; las portadas van por enlace externo y las películas por enlace, así te mantienes dentro de lo gratis. El proyecto se pausa si pasa 1 semana sin uso: entra al panel de Supabase y toca restaurar.</div>
+      <button class="btn ghost" onclick="Panel.exportBackup()">Exportar respaldo JSON</button>
       <button class="btn ghost small" onclick="Panel.changeConfig()">Cambiar conexión</button>
       <button class="btn danger" style="margin-top:10px" onclick="Panel.logout()">Cerrar sesión</button>
     </section>
@@ -1163,20 +1164,7 @@ var Panel={
             headers:{Prefer:"return=minimal"}});
         });
       }).catch(function(){
-        /* Respaldo: portada optimizada en Supabase, con aviso claro. */
-        return CoverLib.processImage(Panel.cover.img,+$("svcFocus").value).then(function(out){
-          if(!out.blob)throw new Error("No se pudo recortar la imagen.");
-          var path=svc.id+"/cover-"+Date.now()+"."+out.ext;
-          var file=new File([out.blob],"cover."+out.ext,{type:out.blob.type});
-          return Panel.uploadFile("service-covers",path,file).then(function(){
-            Panel._coverNote="El enlace externo no respondió: la portada quedó guardada optimizada en Supabase (liviana).";
-            var pub=Panel.cfg.url+"/storage/v1/object/public/service-covers/"+path;
-            return Panel.api("/rest/v1/services?id=eq."+svc.id,{method:"PATCH",
-              body:{cover_url:pub,cover_position:"50% 50%",
-                    accent_color:out.color||accent,color:out.color||accent},
-              headers:{Prefer:"return=minimal"}});
-          });
-        });
+        throw new Error("No se pudo subir la portada a los hosts externos. Pega un enlace https:// externo de portada para no consumir Supabase Storage.");
       });
     }).then(function(){
       Panel._savingService=false;saveBtn.disabled=false;saveBtn.textContent="Guardar servicio";
@@ -1298,7 +1286,7 @@ var Panel={
         : Panel.isYouTubeUrl(m.video_url)?'<span class="pill y">YouTube</span>'
         : '<span class="pill">Enlace https</span>';
       var thumb=src
-        ? '<img class="posterThumb" loading="lazy" decoding="async" src="'+esc(src)+'" alt="" onerror="this.outerHTML=\'<div class=&quot;posterThumb posterThumbFallback&quot;></div>\'">'
+        ? '<img class="posterThumb" loading="lazy" decoding="async" src="'+esc(src)+'" alt="" onerror="Panel.posterFallback(this)">'
         : '<div class="posterThumb posterThumbFallback">'+icon("film")+'</div>';
       return '<div class="item" style="animation-delay:'+Math.min(i*40,240)+'ms">'+thumb+
         '<div class="cardBody"><h4>'+esc(m.title)+' '+(scheduled?'<span class="pill y">Programada</span>':m.published?'<span class="pill g">Publicada</span>':'<span class="pill r">Oculta</span>')+' '+linkType+'</h4>'+
@@ -1309,6 +1297,30 @@ var Panel={
         '<button class="btn small ghost" onclick="Panel.toggleMovie(\''+m.id+'\','+(!m.published)+')">'+(m.published?"Ocultar":"Publicar")+'</button>'+
         '<button class="btn small danger" onclick="Panel.deleteMovie(\''+m.id+'\')">Borrar</button></div></div></div>';
     }).join(""):'<div class="empty">'+(Panel.movies.length?"Ninguna película coincide con tu búsqueda o filtro.":"Todavía no hay películas. Toca “+ Nueva película”.")+'</div>';
+  },
+  posterFallback:function(img){
+    var d=document.createElement("div");
+    d.className="posterThumb posterThumbFallback";d.innerHTML=icon("film");
+    img.replaceWith(d);
+  },
+  exportBackup:function(){
+    /* Respaldo sin cuentas ni claves: solo services, movies y app_settings. */
+    Promise.all([
+      Panel.api("/rest/v1/services?select=*&order=created_at.asc"),
+      Panel.api("/rest/v1/movies?select=*&order=created_at.asc"),
+      Panel.api("/rest/v1/app_settings?select=*&id=eq.1")
+    ]).then(function(res){
+      var data={exported_at:new Date().toISOString(),
+        services:res[0]||[],movies:res[1]||[],
+        app_settings:(res[2]&&res[2][0])||null};
+      var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+      var a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="razermax-respaldo-"+new Date().toISOString().slice(0,10)+".json";
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+      Panel.toast("Respaldo descargado");
+    }).catch(function(e){Panel.toast(Panel.friendlyError(e));});
   },
   copyMovieLink:function(id){
     var m=Panel.movies.filter(function(x){return x.id===id;})[0];
@@ -1504,15 +1516,7 @@ var Panel={
               body:{poster_url:link,poster_path:""},headers:{Prefer:"return=minimal"}});
           });
         }).catch(function(){
-          /* Respaldo: portada optimizada en Supabase, con aviso claro. */
-          return Panel.cropPosterFile(posterFile).then(function(cropped){
-            var pPath=movie.id+"/poster-"+Date.now()+"."+cropped.ext;
-            return Panel.uploadFile("posters",pPath,cropped.file).then(function(){
-              Panel._posterNote="El enlace externo no respondió: la portada quedó guardada optimizada en Supabase (liviana).";
-              return Panel.api("/rest/v1/movies?id=eq."+movie.id,{method:"PATCH",
-                body:{poster_path:pPath,poster_url:""},headers:{Prefer:"return=minimal"}});
-            });
-          });
+          throw new Error("No se pudo subir la portada a los hosts externos. Pega un enlace https:// externo de portada para no consumir Supabase Storage.");
         }));
       }
       return Promise.all(jobs);
