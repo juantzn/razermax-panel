@@ -366,6 +366,8 @@ body.sheetOpen{overflow:hidden}
         <div class="row videoUrlRow"><input id="movVideoUrl" placeholder="https://archive.org/download/…/pelicula.mp4" oninput="Panel.videoUrlTyped()"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video</button></div>
         <details class="howto"><summary>¿Cómo sacar el enlace?</summary><p>Sube tu video .mp4 a tu cuenta de archive.org. En la página del video baja hasta <b>Download Options</b>, clic derecho en el archivo <b>MPEG4</b> (o el .mp4 original) → <b>Copiar dirección de enlace</b>. Debe empezar con https://archive.org/download/ y terminar en .mp4.</p></details>
         <p class="coverHint" id="movVideoHint" hidden></p>
+        <button class="btn ghost small" type="button" id="movFindMp4Btn" hidden onclick="Panel.findArchiveMp4()">Buscar .mp4</button>
+        <div id="movMp4List"></div>
         <label>Tráiler: enlace de YouTube o MP4 (opcional)</label><input id="movTrailer" placeholder="https://www.youtube.com/watch?v=… o https://…/trailer.mp4" oninput="Panel.trailerTyped()"><div class="hint" id="movTrailerHint"></div>
         <label>Publicar el (opcional, para programarla)</label>
         <input id="movPublishAt" type="datetime-local">
@@ -428,7 +430,7 @@ body.sheetOpen{overflow:hidden}
 <div id="videoTestModal" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;display:none;place-items:center;padding:16px">
   <div style="width:min(920px,100%);background:#111;border:1px solid var(--line);border-radius:16px;padding:14px">
     <div class="row" style="margin-bottom:10px"><b style="flex:3">Probar video</b><button class="btn ghost small" type="button" onclick="Panel.closeTestVideo()" style="flex:1">Cerrar</button></div>
-    <video id="videoTestPlayer" controls playsinline style="width:100%;max-height:70vh;background:#000;border-radius:10px"></video>
+    <video id="videoTestPlayer" controls playsinline preload="auto" style="width:100%;max-height:70vh;background:#000;border-radius:10px"></video>
     <div class="hint" id="videoTestMsg">Si aquí reproduce, en la app también debería reproducir.</div>
   </div>
 </div>
@@ -706,25 +708,79 @@ var Panel={
     return /^https:\/\/(?:www\.|m\.|music\.)?youtube(?:-nocookie)?\.com\/(?:watch\?[^#]*\bv=|shorts\/|live\/|embed\/|v\/)[A-Za-z0-9_-]{6,}/i.test(String(url||"").trim())
       || /^https:\/\/youtu\.be\/[A-Za-z0-9_-]{6,}/i.test(String(url||"").trim());
   },
+  /* Enlace interno iaXXXX.us.archive.org/NN/items/ID/archivo.mp4 ->
+     https://archive.org/download/ID/archivo.mp4 (estable si Archive
+     mueve el archivo). Conserva %20. */
+  normalizeArchiveUrl:function(url){
+    var v=String(url||"").trim().replace(/ /g,"%20");
+    var m=/^https:\/\/ia\d+\.us\.archive\.org\/\d+\/items\/([^/?#]+)\/(.+)$/i.exec(v);
+    if(m)return "https://archive.org/download/"+m[1]+"/"+m[2];
+    return v;
+  },
+  findArchiveMp4:function(){
+    var v=$("movVideoUrl").value.trim();
+    var m=/archive\.org\/details\/([^/?#]+)/i.exec(v);
+    var list=$("movMp4List");
+    if(!m){Panel.toast("Pega primero el enlace archive.org/details/…");return;}
+    list.innerHTML='<p class="coverHint">Buscando archivos en Internet Archive…</p>';
+    fetch("https://archive.org/metadata/"+encodeURIComponent(m[1]))
+    .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+    .then(function(data){
+      var files=((data&&data.files)||[]).filter(function(f){
+        return /\.mp4$/i.test(f.name||"");});
+      files.sort(function(a,b){
+        var ai=/\.ia\.mp4$/i.test(a.name)?0:1,bi=/\.ia\.mp4$/i.test(b.name)?0:1;
+        return ai-bi;});
+      if(!files.length){list.innerHTML='<p class="coverHint">Todavía no hay .mp4 en ese ítem. Espera a que Archive termine de procesarlo.</p>';return;}
+      list.innerHTML=files.map(function(f){
+        var url="https://archive.org/download/"+m[1]+"/"+String(f.name).replace(/ /g,"%20");
+        var mb=f.size?(" · "+(f.size/1048576).toFixed(1)+" MB"):"";
+        return '<button class="btn ghost small" type="button" style="display:block;width:100%;margin:6px 0;text-align:left" onclick="Panel.pickArchiveMp4(\''+url.replace(/'/g,"\\'")+'\')">'+esc(f.name)+mb+'</button>';
+      }).join("");
+    }).catch(function(){
+      list.innerHTML='<p class="coverHint">No se pudo consultar Archive desde el navegador. Usa las instrucciones de "¿Cómo sacar el enlace?".</p>';
+    });
+  },
+  pickArchiveMp4:function(url){
+    $("movVideoUrl").value=url;$("movMp4List").innerHTML="";
+    Panel.videoUrlTyped();Panel.toast("Enlace listo");
+  },
   testVideo:function(){
-    var url=$("movVideoUrl").value.trim().replace(/ /g,"%20");
+    var url=Panel.normalizeArchiveUrl($("movVideoUrl").value);
+    $("movVideoUrl").value=url;
     function cerca(t){var hint=$("movVideoHint");
       if(hint){hint.textContent=t;hint.style.color="#ff5252";hint.style.fontWeight="700";hint.hidden=false;}
       Panel.toast(t);}
     if(!url){cerca("Primero pega el enlace del video.");return;}
-    if(/archive\.org\/details\//i.test(url)){Panel.videoUrlTyped();Panel.toast("Ese enlace es de la página (details), no el directo .mp4.");return;}
+    if(/archive\.org\/details\//i.test(url)){Panel.videoUrlTyped();Panel.toast("Ese enlace es de la página (details). Toca Buscar .mp4.");return;}
     if(Panel.isYouTubeUrl(url)){cerca("Es YouTube: en la app se reproduce dentro, no hace falta probarlo aquí.");return;}
     if(!/^https:\/\//.test(url)||!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)){
       cerca("Pega un enlace directo .mp4 de Internet Archive para probarlo.");return;}
-    var modal=$("videoTestModal"),player=$("videoTestPlayer");
-    $("videoTestMsg").textContent="Cargando… si aquí reproduce, en la app también debería reproducir.";
-    player.onerror=function(){$("videoTestMsg").textContent="No reprodujo aquí: revisa que sea el enlace directo .mp4 y que el archivo ya terminó de subirse a Internet Archive.";};
-    player.oncanplay=function(){$("videoTestMsg").textContent="Reproduce bien. Ya puedes guardar la película.";};
-    modal.hidden=false;modal.style.display="grid";player.src=url;player.load();
+    var modal=$("videoTestModal"),player=$("videoTestPlayer"),msg=$("videoTestMsg");
+    var t0=Date.now(),started=false;
+    clearInterval(Panel._testTimer);
+    function estado(t){
+      var seg=((Date.now()-t0)/1000).toFixed(1);
+      msg.textContent=t+(started?"":" ("+seg+" s)");}
+    estado("Conectando con Archive.org…");
+    Panel._testTimer=setInterval(function(){
+      if(!started)estado(player.readyState>=2?"Cargando…":"Conectando con Archive.org…");
+    },200);
+    player.onwaiting=function(){if(started)msg.textContent="Se congeló un momento: cargando más video…";};
+    player.onstalled=function(){msg.textContent="La red se detuvo. Revisa tu conexión o espera unos segundos.";};
+    player.onerror=function(){clearInterval(Panel._testTimer);
+      msg.textContent="No reprodujo: revisa que sea el enlace directo .mp4 y que el archivo ya terminó de subirse a Internet Archive.";};
+    player.onplaying=function(){
+      if(!started){started=true;clearInterval(Panel._testTimer);
+        msg.textContent="Reproduciendo. Arrancó en "+((Date.now()-t0)/1000).toFixed(1)+" s. Ya puedes guardar la película.";}
+      else msg.textContent="Reproduciendo.";};
+    modal.hidden=false;modal.style.display="grid";
+    player.preload="auto";player.src=url;player.load();
     var pr=player.play();if(pr&&pr.catch)pr.catch(function(){});
   },
   closeTestVideo:function(){
     var modal=$("videoTestModal"),player=$("videoTestPlayer");
+    clearInterval(Panel._testTimer);
     try{player.pause();player.removeAttribute("src");player.load();}catch(e){}
     modal.hidden=true;modal.style.display="none";
   },
@@ -737,17 +793,26 @@ var Panel={
   },
   videoUrlTyped:function(){
     var hint=$("movVideoHint"); if(!hint) return;
-    var v=$("movVideoUrl").value.trim();
+    var input=$("movVideoUrl");
+    var norm=Panel.normalizeArchiveUrl(input.value);
+    if(norm!==input.value.trim())input.value=norm;
+    var v=input.value.trim();
     hint.style.color="";hint.style.fontWeight="";
+    var findBtn=$("movFindMp4Btn");
+    if(findBtn)findBtn.hidden=!/archive\.org\/details\//i.test(v);
     if(/archive\.org\/details\//i.test(v)){
-      hint.textContent="Ese es el enlace de la página, no sirve para la app. Usa el enlace directo del archivo: https://archive.org/download/…/pelicula.mp4 (en Download Options, clic derecho en MPEG4 → Copiar dirección de enlace).";
+      hint.textContent="Ese es el enlace de la página, no sirve para la app. Toca Buscar .mp4 o usa el enlace directo: https://archive.org/download/…/pelicula.mp4";
       hint.style.color="#ff5252";hint.style.fontWeight="700";
       hint.hidden=false;
     } else if(Panel.isYouTubeUrl(v)){
       hint.textContent="Enlace de YouTube listo: se reproduce dentro de la app, a pantalla completa.";
       hint.hidden=false;
-    } else if(Panel.isArchiveMp4($("movVideoUrl").value)){
-      hint.textContent="Enlace de Internet Archive listo: se reproduce al instante en la app.";
+    } else if(Panel.isArchiveMp4(v)&&!/\.ia\.mp4(\?|#|$)/i.test(v)){
+      hint.textContent="Enlace de Internet Archive listo. Consejo: si en SHOW ALL ya existe el .ia.mp4, úsalo, arranca más rápido. O sube el video comprimido con Web Optimized (faststart).";
+      hint.style.color="#ffc94d";
+      hint.hidden=false;
+    } else if(Panel.isArchiveMp4(v)){
+      hint.textContent="Enlace .ia.mp4 de Internet Archive listo: es el formato que arranca más rápido en la app.";
       hint.hidden=false;
     } else { hint.textContent=""; hint.hidden=true; }
   },
@@ -1487,7 +1552,8 @@ var Panel={
       published:$("movPublished").checked,publish_at:$("movPublishAt").value?new Date($("movPublishAt").value).toISOString():null,trailer_url:$("movTrailer").value.trim(),updated_at:new Date().toISOString()};
     if(!body.title){Panel.msg("movMsg","Escribe el título de la película.");return;}
     if(body.poster_url&&body.poster_url.indexOf("https://")!==0){Panel.msg("movMsg","La portada debe ser un enlace https.");return;}
-    var videoUrl=$("movVideoUrl").value.trim().replace(/ /g,"%20");
+    var videoUrl=Panel.normalizeArchiveUrl($("movVideoUrl").value);
+    $("movVideoUrl").value=videoUrl;
     if(videoUrl&&videoUrl.indexOf("https://")!==0){Panel.msg("movMsg","El video debe ser un enlace https.");return;}
     if(videoUrl&&!Panel.isYouTubeUrl(videoUrl)&&!/\.(mp4|webm|mov|m4v|m3u8)(\?|#|$)/i.test(videoUrl)){
       Panel.msg("movMsg","Ese enlace no es un video directo. Pega el .mp4 de Internet Archive (Download Options → MPEG4 → Copiar dirección de enlace).");return;}
