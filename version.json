@@ -1,10 +1,10 @@
 {
-  "versionCode": 111,
-  "versionName": "3.90",
+  "versionCode": 112,
+  "versionName": "3.91",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: las peliculas arrancan mas rapido y cargar lento ya no muestra error. La interfaz no cambia.",
+  "notas": "Razer Max oficial: retroceder y dar like mas fluido, descargas que se pueden pausar y reanudar, menos revisiones y cuentas guardadas mas seguras. La interfaz no cambia.",
   "obligatorio": true,
-  "sizeBytes": 472482,
-  "sha256": "20653f3fc7e87da39a5d3a77f71f5c51a858122dc3ab0128e42478347a793857",
-  "size": 472482
+  "sizeBytes": 345441,
+  "sha256": "058c25c1b79f7e4d9b7998ae18bdf65ddac07b740c8ca3c4a521d1e5c2f1134d",
+  "size": 345441
 }
