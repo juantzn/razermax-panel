@@ -213,6 +213,72 @@ body.sheetOpen{overflow:hidden}
 .srvGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .srvGrid label{margin-top:6px}
 .srvRec{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+
+/* ===== Orden visual 2026-12-29: todo en su lugar, parejo ===== */
+:root{--radius:16px;--gap:14px}
+main{padding-top:30px}
+main h2{font-size:26px;line-height:1.15}
+.lead{max-width:640px;margin-bottom:20px}
+.panel{padding:18px;margin-bottom:var(--gap)}
+.panel h3,.sectionHead h3{font-size:17px;margin:0 0 12px;letter-spacing:-.2px}
+.sectionHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:26px 0 12px}
+.sectionHead h3{margin:0}
+.sectionHead p{color:var(--mut);font-size:13px;margin:3px 0 0}
+.view>.sectionHead:first-of-type{margin-top:8px}
+.toolbar{margin-bottom:var(--gap)}
+.cardGrid{gap:var(--gap);align-items:stretch}
+.cardGrid .item{height:100%}
+.item .actions{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.cardBody .actions .btn{flex:none;width:100%;min-height:44px;padding-left:6px;padding-right:6px}
+.empty{grid-column:1/-1;padding:34px 16px}
+.stats{gap:12px}
+.stat{min-height:104px;display:flex;flex-direction:column;justify-content:center}
+.dashGrid{align-items:stretch}
+.dashGrid .panel{height:100%;margin-bottom:0}
+.quickGrid{align-items:stretch}
+.quickCard{display:flex;flex-direction:column;height:100%;margin-bottom:0}
+.quickCard p{color:var(--mut);font-size:14px;line-height:1.55;margin:0 0 16px;flex:1}
+.kv{min-height:52px}
+.kv .btn{flex:0 0 auto}
+.formGroup{border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 var(--gap);background:color-mix(in srgb,var(--card2) 45%,transparent)}
+.formGroup>h4{margin:0 0 14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.formGroup .coverEditor{margin:0;border:0;padding:0;background:none}
+.formGroup input,.formGroup select,.formGroup textarea{margin-bottom:10px}
+.formGroup .grid2>div>input:last-child,.formGroup>input:last-child{margin-bottom:2px}
+.formActions{position:sticky;bottom:0;z-index:5;background:var(--card);padding:12px 0 calc(4px + env(safe-area-inset-bottom));margin-top:4px;border-top:1px solid var(--line)}
+.formActions .btn{flex:1;min-height:52px}
+.formHead{position:sticky;top:-20px;z-index:6;background:var(--card);padding:14px 0 12px;margin:-6px 0 14px;border-bottom:1px solid var(--line)}
+.settingsCard{padding:18px}
+.settingsHead{margin:0 0 14px}
+.settingsHead h3{margin:0}
+.settingsHead p{color:var(--mut);font-size:13px;margin:3px 0 0}
+.settingsCard .grid2{gap:0 14px}
+.saveBar{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:15;background:color-mix(in srgb,var(--card) 96%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:0 0 var(--gap);box-shadow:var(--shadow-s)}
+.saveBar .btn{min-height:54px;font-size:16px}
+.saveBar .msg{margin:10px 0 0}
+.stackBtns{display:grid;gap:10px}
+.stackBtns .btn{min-height:50px}
+.srvRow{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+.srvRow .srvHead{margin-bottom:10px}
+.srvRow input{margin:5px 0 10px;background:var(--card)}
+.srvGrid{gap:0 10px}
+.srvRec{display:flex;align-items:center;gap:10px;min-height:46px;margin-top:4px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font-size:14px;color:var(--txt)}
+.srvRec input[type="checkbox"]{width:22px;height:22px;min-height:22px;margin:0;flex:0 0 auto;accent-color:var(--acc)}
+.side nav button.on{box-shadow:inset 0 0 0 1px rgba(0,230,118,.25)}
+@media(max-width:760px){
+ main{padding-left:14px;padding-right:14px}
+ .panel,.settingsCard{padding:16px}
+ .stat{min-height:96px;padding:15px}
+ .stat b{font-size:28px}
+ .item .actions{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+ .item .actions .btn:only-child{grid-column:1/-1}
+ .srvGrid{grid-template-columns:1fr 1fr}
+ .formSheetCard{padding-left:15px;padding-right:15px}
+ .formGroup{padding:14px}
+ .sectionHead{margin-top:22px}
+ .dashGrid .panel,.quickCard{height:auto}
+}
+@media(min-width:761px){.saveBar{bottom:18px}}
 </style></head><body>
 
 <!-- CONFIGURACIÓN (primera vez) -->
@@ -270,28 +336,28 @@ body.sheetOpen{overflow:hidden}
   <main>
     <section class="view" id="view-resumen">
       <h2>Resumen</h2>
-      <p class="lead">Todo lo que guardes aquí se ve en la app de tus clientes al abrirla o en pocos minutos.</p>
-      <div id="summaryBox"><div class="skel"></div></div><div id="usageBox"></div><div id="lowStockBox"></div><div class="panel"><h3 style="margin-top:0">Estadísticas</h3><div id="statsBox"><div class="skel"></div></div></div>
-      <div class="grid2">
-        <div class="panel"><h3 style="margin-top:0">Subir cuentas</h3>
-          <p style="color:var(--mut);font-size:14px;line-height:1.55">Elige el servicio, pega muchas cuentas y guarda. Al reclamar saldrá una al azar.</p>
+      <p class="lead">Lo que guardes aquí llega solo a la app de tus clientes.</p>
+      <div id="summaryBox"><div class="skel"></div></div><div id="lowStockBox"></div><div class="grid2 dashGrid"><div id="usageBox"></div><div class="panel"><h3>Estadísticas</h3><div id="statsBox"><div class="skel"></div></div></div></div>
+      <div class="grid2 quickGrid">
+        <div class="panel quickCard"><h3>Subir cuentas</h3>
+          <p>Pega muchas cuentas de un servicio. Al reclamar sale una al azar.</p>
           <button class="btn" onclick="Panel.go('cuentas')">Ir a Cuentas</button></div>
-        <div class="panel"><h3 style="margin-top:0">Publicar película</h3>
-          <p style="color:var(--mut);font-size:14px;line-height:1.55">Portada Full HD por enlace, no ocupa Supabase. Video por enlace https. Publícala y aparece en la app.</p>
+        <div class="panel quickCard"><h3>Publicar película</h3>
+          <p>Portada y video por enlace https. Al publicarla aparece en la app.</p>
           <button class="btn gold" onclick="Panel.go('peliculas')">Ir a Películas</button></div>
       </div>
     </section>
 
     <section class="view" id="view-servicios">
       <h2>Servicios</h2>
-      <p class="lead">Lo que tus clientes ven para reclamar. Ponle portada a cada servicio: se acomoda sola, parejo, y la tarjeta toma el color de la imagen.</p>
+      <p class="lead">Lo que tus clientes ven para reclamar, con su portada y stock.</p>
       <div class="toolbar"><div class="toolbarTop"><div class="searchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="svcSearch" type="search" placeholder="Buscar servicio…" oninput="Panel.setSearch('svc',this.value)"></div><button class="btn newBtn" onclick="Panel.newService()">+ Nuevo servicio</button></div></div>
       <div class="msg" id="svcListMsg"></div>
       <div id="servicesList" class="cardGrid"><div class="skel"></div></div>
       <div class="formSheet" id="svcFormPanel" hidden><div class="formSheetCard">
         <div class="formHead"><h3 id="svcFormTitle">Nuevo servicio</h3><button class="iconBtn" aria-label="Cerrar" onclick="Panel.closeServiceForm()">✕</button></div>
         <input type="hidden" id="svcId">
-        <div class="grid2">
+        <div class="formGroup"><h4>Datos</h4><div class="grid2">
           <div><label>Nombre</label><input id="svcName" placeholder="Ej. Servicio A"></div>
           <div><label>Categoría</label><input id="svcCat" placeholder="Ej. Video"></div>
           <div><label>Icono</label><select id="svcIcon">
@@ -300,9 +366,9 @@ body.sheetOpen{overflow:hidden}
             <option value="key" selected>Llave</option><option value="film">Cine</option>
           </select></div>
           <div><label>Color de la tarjeta</label><input id="svcColor" type="color" value="#00e676" oninput="Panel.coverPreview()"></div>
-        </div>
-        <div class="coverEditor">
-          <label>Portada del servicio (se recorta sola a 16:9 y toma su color)</label>
+        </div></div>
+        <div class="formGroup"><h4>Portada</h4><div class="coverEditor">
+          <label>Portada del servicio (16:9, toma su color)</label>
           <div class="coverPreview" id="svcCoverPreview" title="Arrastra para enfocar"></div>
           <p class="coverHint">Así se verá en la app. Arrastra la imagen para enfocar, o usa el control de abajo.</p>
           <label>Subir imagen (JPG/PNG/WebP, máx. 8 MB)</label><div class="hint">Portada Full HD por enlace, no ocupa Supabase.</div>
@@ -314,10 +380,11 @@ body.sheetOpen{overflow:hidden}
           <div class="row"><button class="btn ghost" onclick="Panel.coverAutoColor()">Color automático</button>
           <button class="btn danger" onclick="Panel.coverRemove()">Quitar portada</button></div>
           <div class="msg" id="svcCoverMsg"></div>
-        </div>
+        </div></div>
+        <div class="formGroup"><h4>Estado</h4>
         <div class="switchRow"><span>Visible en la app</span><input id="svcActive" type="checkbox" checked></div>
-        <div class="switchRow"><span>Pausado (se ve, pero no entrega)</span><input id="svcPaused" type="checkbox"></div>
-        <div class="row"><button class="btn" id="svcSaveBtn" onclick="Panel.saveService()">Guardar servicio</button>
+        <div class="switchRow"><span>Pausado (se ve, pero no entrega)</span><input id="svcPaused" type="checkbox"></div></div>
+        <div class="row formActions"><button class="btn" id="svcSaveBtn" onclick="Panel.saveService()">Guardar servicio</button>
         <button class="btn ghost" onclick="Panel.resetServiceForm()">Limpiar</button></div>
         <div class="msg" id="svcMsg"></div>
       </div></div>
@@ -326,7 +393,7 @@ body.sheetOpen{overflow:hidden}
     <section class="view" id="view-cuentas">
       <h2>Cuentas</h2>
       <p class="lead">Pega muchas de una vez, una por línea. Las repetidas no se guardan dos veces.</p>
-      <div class="panel">
+      <div class="panel"><h3>Subir cuentas</h3>
         <label>Servicio</label><select id="accService" onchange="Panel.bulkPreview();Panel.loadAccounts()"></select>
         <label>Una cuenta por línea</label>
         <textarea class="bulk" id="accText" placeholder="usuario1@ejemplo.local:Clave1&#10;usuario2@ejemplo.local|Clave2|2027-12-31&#10;usuario3@ejemplo.local Clave3"></textarea>
@@ -334,7 +401,7 @@ body.sheetOpen{overflow:hidden}
         <button class="btn" id="importBtn" onclick="Panel.importAccounts()">Guardar todas</button>
         <div class="msg" id="accMsg"></div>
       </div>
-      <h3>Stock guardado</h3>
+      <div class="sectionHead"><div><h3>Stock guardado</h3><p>Busca y filtra las cuentas de este servicio.</p></div></div>
       <div class="toolbar"><div class="toolbarTop"><div class="searchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="accSearch" type="search" placeholder="Buscar cuenta…" oninput="Panel.setSearch('acc',this.value)"></div></div><div class="filterPills" id="accFilters">
           <button class="on" data-f="todas" onclick="Panel.setFilter('acc','todas',this)">Todas</button>
           <button data-f="available" onclick="Panel.setFilter('acc','available',this)">Disponibles</button>
@@ -345,7 +412,7 @@ body.sheetOpen{overflow:hidden}
 
     <section class="view" id="view-peliculas">
       <h2>Películas</h2>
-      <p class="lead">Solo películas tuyas o con permiso. El video va por enlace https (no se guarda en Supabase, así no gastas tu espacio gratis) y solo se entrega tras el anuncio.</p>
+      <p class="lead">Solo películas tuyas o con permiso, por enlace https.</p>
       <div class="toolbar"><div class="toolbarTop"><div class="searchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="movSearch" type="search" placeholder="Buscar película…" oninput="Panel.setSearch('mov',this.value)"></div><button class="btn newBtn" onclick="Panel.newMovie()">+ Nueva película</button></div><div class="filterPills" id="movFilters">
           <button class="on" data-f="todas" onclick="Panel.setFilter('mov','todas',this)">Todas</button>
           <button data-f="publicadas" onclick="Panel.setFilter('mov','publicadas',this)">Publicadas</button>
@@ -353,36 +420,39 @@ body.sheetOpen{overflow:hidden}
           <button data-f="programadas" onclick="Panel.setFilter('mov','programadas',this)">Programadas</button>
         </div></div>
       <div class="msg" id="movListMsg"></div>
-      <h3>Catálogo TMDB de la app</h3>
-      <p class="lead">Estas son las películas y series que salen en tu app por la API. Toca Añadir o Editar para ponerles tu video y tu tráiler, igual que una película publicada.</p>
+      <div class="sectionHead"><div><h3>Catálogo TMDB</h3><p>Portadas y datos de la app. Añade tu video y tráiler a cada título.</p></div></div>
       <div class="toolbar"><div class="toolbarTop"><div class="searchBox"><input id="tmdbSearch" type="search" placeholder="Buscar en TMDB…"></div>
-      <button class="btn" onclick="Panel.loadTmdbCatalog()">Buscar</button></div>
+      <button class="btn newBtn" onclick="Panel.loadTmdbCatalog()">Buscar</button></div>
       <div class="filterPills">
         <button id="tmdbKindMovie" class="on" onclick="Panel.setTmdbKind('movie',this)">Películas</button>
         <button id="tmdbKindTv" onclick="Panel.setTmdbKind('tv',this)">Series</button>
       </div></div>
       <div class="msg" id="tmdbCatalogMsg"></div>
       <div id="tmdbCatalogList" class="cardGrid"></div>
-      <h3>Tus películas publicadas</h3>
+      <div class="sectionHead"><div><h3>Tus películas</h3><p>Las que ya guardaste en tu panel.</p></div></div>
       <div id="moviesList" class="cardGrid"><div class="skel"></div></div>
       <div class="formSheet" id="movFormPanel" hidden><div class="formSheetCard">
         <div class="formHead"><h3 id="movFormTitle">Nueva película</h3><button class="iconBtn" aria-label="Cerrar" onclick="Panel.closeMovieForm()">✕</button></div>
         <input type="hidden" id="movId">
+        <div class="formGroup"><h4>Datos</h4>
         <label>Título</label><input id="movTitle" placeholder="Ej. Mi película">
         <div class="grid2">
           <div><label>Género</label><input id="movGenre" placeholder="Ej. Aventura"></div>
           <div><label>Año</label><input id="movYear" inputmode="numeric" placeholder="Ej. 2026"></div>
           <div><label>Duración</label><input id="movDuration" placeholder="Ej. 1:20:00"></div>
           <div><label>Descripción corta</label><input id="movDesc" placeholder="De qué trata"></div>
-        </div>
+        </div></div>
+        <div class="formGroup"><h4>Portada</h4>
         <label>Portada: subir imagen (JPG/PNG/WebP, máx. 8 MB)</label><div class="hint">Portada Full HD por enlace, no ocupa Supabase.</div>
         <input id="movPosterFile" type="file" accept="image/jpeg,image/png,image/webp" onchange="Panel.posterFileChosen(this)">
         <div class="movPosterPreview" id="movPosterPreview" hidden></div>
         <p class="coverHint" id="movPosterHint" hidden>Así se verá en la app: si tu portada es vertical, se acomoda completa sin recortar, con los lados borrosos.</p>
         <label>…o enlace https de la portada</label>
         <input id="movPosterUrl" placeholder="https://…/portada.jpg" oninput="Panel.posterUrlTyped()">
-        <label>Servidores de tu película: links directos MP4 o HLS (.m3u8)</label>
-        <div class="hint">Solo películas tuyas o con permiso. Pega el link directo que termina en .mp4 o .m3u8. No sirven embeds ni páginas de video. En la app: 1 servidor abre directo; varios, sale el selector con estrella en el recomendado. Para series pon Temporada y Episodio en cada servidor.</div>
+        </div>
+        <div class="formGroup"><h4>Servidores</h4>
+        <label>Links directos MP4 o HLS (.m3u8)</label>
+        <div class="hint">Solo tuyas o con permiso. Sin embeds. Uno abre directo; varios muestran selector.</div>
         <div id="movServers"></div>
         <button class="btn ghost small" type="button" onclick="Panel.addServerRow()">+ Agregar servidor</button>
         <div class="row videoUrlRow" style="margin-top:8px"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video del Servidor 1</button></div>
@@ -390,11 +460,13 @@ body.sheetOpen{overflow:hidden}
         <p class="coverHint" id="movVideoHint" hidden></p>
         <button class="btn ghost small" type="button" id="movFindMp4Btn" hidden onclick="Panel.findArchiveMp4()">Buscar .mp4</button>
         <div id="movMp4List"></div>
-        <label>Tráiler: enlace de YouTube o MP4 (opcional)</label><input id="movTrailer" placeholder="https://www.youtube.com/watch?v=… o https://…/trailer.mp4" oninput="Panel.trailerTyped()"><div class="hint" id="movTrailerHint"></div>
+        </div>
+        <div class="formGroup"><h4>Tráiler y publicación</h4>
+        <label>Tráiler: YouTube o MP4 (opcional)</label><input id="movTrailer" placeholder="https://www.youtube.com/watch?v=… o https://…/trailer.mp4" oninput="Panel.trailerTyped()"><div class="hint" id="movTrailerHint"></div>
         <label>Publicar el (opcional, para programarla)</label>
         <input id="movPublishAt" type="datetime-local">
-        <div class="switchRow"><span>Publicada (visible en la app)</span><input id="movPublished" type="checkbox" checked></div>
-        <div class="row"><button class="btn gold" id="movSaveBtn" onclick="Panel.saveMovie()">Guardar película</button>
+        <div class="switchRow"><span>Publicada (visible en la app)</span><input id="movPublished" type="checkbox" checked></div></div>
+        <div class="row formActions"><button class="btn gold" id="movSaveBtn" onclick="Panel.saveMovie()">Guardar película</button>
         <button class="btn ghost" onclick="Panel.resetMovieForm()">Limpiar</button></div>
         <div class="msg" id="movMsg"></div>
       </div></div>
@@ -404,57 +476,73 @@ body.sheetOpen{overflow:hidden}
       <h2>Historial</h2>
       <p class="lead">Las últimas cuentas entregadas a tus clientes.</p>
       <div class="toolbar"><div class="toolbarTop"><div class="searchBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg><input id="histSearch" type="search" placeholder="Buscar en historial…" oninput="Panel.setSearch('hist',this.value)"></div></div></div>
-      <div id="historyList"><div class="skel"></div></div><h3>Reportes de cuentas malas</h3><div id="reportsList"><div class="skel"></div></div>
+      <div id="historyList"><div class="skel"></div></div><div class="sectionHead"><div><h3>Reportes de cuentas malas</h3><p>Cuentas que tus clientes marcaron como malas.</p></div></div><div id="reportsList"><div class="skel"></div></div>
     </section>
 
     <section class="view" id="view-ajustes">
       <h2>Ajustes</h2>
-      <p class="lead">Se aplican en la app de tus clientes sin actualizar el APK.</p>
-      <div class="panel">
-        <label>Límite por servicio en cada celular</label>
-        <select id="setLimit">
-          <option value="1">1 cuenta</option><option value="2">2 cuentas</option>
-          <option value="3">3 cuentas</option><option value="0">Sin límite</option>
-        </select>
+      <p class="lead">Se aplican en la app sin actualizar el APK. Guarda al final.</p>
+      <div class="panel settingsCard">
+        <div class="settingsHead"><h3>Reclamos y anuncios</h3><p>Límites, horarios y anuncios de la app.</p></div>
+        <div class="grid2">
+          <div><label>Límite por servicio en cada celular</label>
+          <select id="setLimit">
+            <option value="1">1 cuenta</option><option value="2">2 cuentas</option>
+            <option value="3">3 cuentas</option><option value="0">Sin límite</option>
+          </select></div>
+          <div><label>Límite de reclamos por día (0 = sin límite)</label>
+          <input id="setDailyLimit" type="number" min="0" max="50" value="0"></div>
+          <div><label>Avisar stock bajo cuando queden</label>
+          <input id="setLowStock" type="number" min="0" max="1000" value="3"></div>
+        </div>
         <div class="switchRow"><span>Anuncios activados</span><input id="setAds" type="checkbox"></div>
         <div class="switchRow"><span>Anuncio al reclamar cuenta</span><input id="setAdClaim" type="checkbox"></div>
         <div class="switchRow"><span>Anuncio antes de película</span><input id="setAdMovie" type="checkbox"></div>
         <div class="switchRow"><span>Anti-bloqueador (sin anuncio no hay cuenta ni película)</span><input id="setAntiBlock" type="checkbox"></div>
         <div class="switchRow"><span>Anuncio al abrir (1 vez al día)</span><input id="setAdOpen" type="checkbox"></div>
         <div class="switchRow"><span>Banner chico en Inicio</span><input id="setBanner" type="checkbox"></div>
-        <label>Avisar stock bajo cuando queden</label>
-        <input id="setLowStock" type="number" min="0" max="1000" value="3">
-        <h3>Mensaje a todos</h3>
-        <label>Texto que sale arriba en Inicio</label>
-        <input id="setAnnText" placeholder="Ej. Hoy cuentas nuevas a las 8 pm">
-        <div class="switchRow"><span>Mostrar el mensaje</span><input id="setAnnActive" type="checkbox"></div>
         <div class="switchRow"><span>Anuncio entre filas en Inicio</span><input id="setRowAds" type="checkbox"></div>
-        <label>Límite de reclamos por día (0 = sin límite)</label>
-        <input id="setDailyLimit" type="number" min="0" max="50" value="0">
         <div class="switchRow"><span>Horario de reclamos</span><input id="setWindow" type="checkbox"></div>
         <div class="grid2"><div><label>Desde</label><input id="setWindowStart" type="time" value="08:00"></div>
         <div><label>Hasta</label><input id="setWindowEnd" type="time" value="22:00"></div></div>
-        <h3>Tu lista M3U</h3>
+      </div>
+      <div class="panel settingsCard">
+        <div class="settingsHead"><h3>Mensaje a todos</h3><p>Texto corto arriba en Inicio.</p></div>
+        <label>Texto del mensaje</label>
+        <input id="setAnnText" placeholder="Ej. Hoy cuentas nuevas a las 8 pm">
+        <div class="switchRow"><span>Mostrar el mensaje</span><input id="setAnnActive" type="checkbox"></div>
+      </div>
+      <div class="panel settingsCard">
+        <div class="settingsHead"><h3>Tu lista M3U</h3><p>Solo tu lista propia, en https.</p></div>
         <label>Nombre de tu lista</label>
         <input id="setM3uName" placeholder="Ej. Películas de Jose">
         <label>Enlace de tu lista M3U</label>
         <input id="setM3uUrl" placeholder="https://…/mi-lista.m3u" autocomplete="off">
-        <p class="hint">La app lee tu lista y muestra tus películas en las mismas filas de siempre: <b>group-title</b> es la categoría y <b>tvg-logo</b> es la portada. Formato: #EXTINF:-1 tvg-logo="https://…/portada.jpg" group-title="Acción",Nombre de la película y en la línea siguiente el enlace .mp4, .m3u8 o .mkv. El enlace de la lista y de cada película debe ser https. Usa un enlace sin contraseña: quien tenga la app podría verlo.</p>
+        <details class="howto"><summary>Formato de tu lista</summary><p><b>group-title</b> es la categoría y <b>tvg-logo</b> la portada. En la línea siguiente va el enlace .mp4, .m3u8 o .mkv. Todo en https y sin contraseña: quien tenga la app podría ver los enlaces.</p></details>
         <button class="btn ghost" onclick="Panel.testM3u()">Probar mi lista</button>
         <div class="msg" id="m3uMsg"></div>
-        <h3>Catálogo TMDB</h3>
+      </div>
+      <div class="panel settingsCard">
+        <div class="settingsHead"><h3>Catálogo TMDB</h3><p>Solo portadas, info, géneros y buscador.</p></div>
         <label>Tu API key de TMDB</label>
         <input id="setTmdbKey" type="password" placeholder="Pega tu API key de TMDB" autocomplete="off">
-        <p class="hint">La app usa TMDB solo para pósters, info, géneros y buscador. Las películas se reproducen con tus enlaces del panel o de tu lista propia.</p>
+        <p class="hint">Las películas se reproducen con tus enlaces del panel o de tu lista propia.</p>
         <button class="btn ghost" onclick="Panel.testTmdb()">Probar TMDB</button>
         <div class="msg" id="tmdbMsg"></div>
+      </div>
+      <div class="saveBar">
         <button class="btn" onclick="Panel.saveSettings()">Guardar ajustes</button>
         <div class="msg" id="setMsg"></div>
       </div>
-      <div class="note"><b>Espacio gratis de Supabase:</b> cuentas y textos casi no pesan; las portadas van por enlace externo y las películas por enlace, así te mantienes dentro de lo gratis. El proyecto se pausa si pasa 1 semana sin uso: entra al panel de Supabase y toca restaurar.</div>
-      <button class="btn ghost" onclick="Panel.exportBackup()">Exportar respaldo JSON</button>
-      <button class="btn ghost small" onclick="Panel.changeConfig()">Cambiar conexión</button>
-      <button class="btn danger" style="margin-top:10px" onclick="Panel.logout()">Cerrar sesión</button>
+      <div class="panel settingsCard">
+        <div class="settingsHead"><h3>Respaldo y conexión</h3><p>Portadas y películas por enlace: casi no gastas tu espacio gratis.</p></div>
+        <div class="note">Si el proyecto pasa 1 semana sin uso, Supabase lo pausa: entra a Supabase y toca restaurar.</div>
+        <div class="stackBtns">
+          <button class="btn ghost" onclick="Panel.exportBackup()">Exportar respaldo JSON</button>
+          <button class="btn ghost" onclick="Panel.changeConfig()">Cambiar conexión</button>
+          <button class="btn danger" onclick="Panel.logout()">Cerrar sesión</button>
+        </div>
+      </div>
     </section>
   </main>
 </div>
