@@ -1,10 +1,10 @@
 {
-  "versionCode": 110,
-  "versionName": "3.89",
+  "versionCode": 111,
+  "versionName": "3.90",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: seguridad y datos. La clave TMDB y tu lista ya no llegan al celular, la precarga solo con Wi-Fi y con tope, y la actualizacion no deja a nadie atrapado. La interfaz no cambia.",
+  "notas": "Razer Max oficial: las peliculas arrancan mas rapido y cargar lento ya no muestra error. La interfaz no cambia.",
   "obligatorio": true,
-  "sizeBytes": 468386,
-  "sha256": "2508ee1552df32d45dae50522ef2e3f9d9c8e74924e91e90e02430775d66bc18",
-  "size": 468386
+  "sizeBytes": 472482,
+  "sha256": "20653f3fc7e87da39a5d3a77f71f5c51a858122dc3ab0128e42478347a793857",
+  "size": 472482
 }
