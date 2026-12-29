@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Razer Max · Panel</title>
-<script>try{var _pt=localStorage.getItem("razerPanelTheme")||"dark";document.documentElement.dataset.theme=_pt==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):_pt;}catch(e){}</script>
+<script>try{var _pt=(localStorage.getItem("razerPanelTheme")||localStorage.getItem("razerPanelPruebasTheme"))||"dark";document.documentElement.dataset.theme=_pt==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):_pt;}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2307090c'/%3E%3Cpath d='M7 20V4h6.5L17 7.5V11l-3.5 3H7M12.5 14 18 20M7 17.2h3.2' fill='none' stroke='%2300e676' stroke-width='2.6'/%3E%3Cpath d='M10.1 7.1v4.3l3.7-2.15z' fill='%23ffc94d'/%3E%3C/svg%3E">
 
 <style>
@@ -205,6 +205,14 @@ body.sheetOpen{overflow:hidden}
 }
 @media(min-width:1100px){main{max-width:1120px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* v3.87 servidores MP4/HLS */
+.srvRow{border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px;margin:0 0 10px}
+.srvRow .srvHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.srvRow .srvHead b{font-size:14px}
+.srvGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srvGrid label{margin-top:6px}
+.srvRec{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
 </style></head><body>
 
 <!-- CONFIGURACIÓN (primera vez) -->
@@ -212,7 +220,7 @@ body.sheetOpen{overflow:hidden}
   <div class="loginCard">
     <button class="iconBtn loginTheme" aria-label="Cambiar tema claro u oscuro" onclick="Panel.toggleTheme()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg></button>
     <div class="brand"><div class="logo" id="logo1"></div>
-      <div><h1>Razer Max</h1><div class="sub">Panel privado</div></div></div>
+      <div><h1>Razer Max</h1><div class="sub" style="color:#00e676;font-weight:700">Panel oficial</div></div></div>
     <h2>Conecta tu Supabase</h2>
     <p>Pega la URL de tu proyecto y la clave <b>anon public</b> (Supabase → Settings → API). Esa clave es pública, no es tu contraseña. Quedan guardadas solo en este navegador.</p>
     <label>URL del proyecto</label>
@@ -230,7 +238,7 @@ body.sheetOpen{overflow:hidden}
   <div class="loginCard">
     <button class="iconBtn loginTheme" aria-label="Cambiar tema claro u oscuro" onclick="Panel.toggleTheme()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></svg></button>
     <div class="brand"><div class="logo" id="logo2"></div>
-      <div><h1>Razer Max</h1><div class="sub">Panel privado</div></div></div>
+      <div><h1>Razer Max</h1><div class="sub" style="color:#00e676;font-weight:700">Panel oficial</div></div></div>
     <h2>Hola, Jose</h2>
     <p>Entra con tu correo y tu clave de Supabase.</p>
     <label>Correo</label>
@@ -252,7 +260,7 @@ body.sheetOpen{overflow:hidden}
   </header>
   <aside class="side">
     <div class="brand"><div class="logo" id="logo3"></div>
-      <div><h1>Razer Max</h1><div class="sub">Panel privado</div></div></div>
+      <div><h1>Razer Max</h1><div class="sub" style="color:#00e676;font-weight:700">Panel oficial</div></div></div>
     <nav id="sideNav"></nav>
     <div class="spacer"></div>
     <p class="who" id="whoami"></p>
@@ -345,6 +353,17 @@ body.sheetOpen{overflow:hidden}
           <button data-f="programadas" onclick="Panel.setFilter('mov','programadas',this)">Programadas</button>
         </div></div>
       <div class="msg" id="movListMsg"></div>
+      <h3>Catálogo TMDB de la app</h3>
+      <p class="lead">Estas son las películas y series que salen en tu app por la API. Toca Añadir o Editar para ponerles tu video y tu tráiler, igual que una película publicada.</p>
+      <div class="toolbar"><div class="toolbarTop"><div class="searchBox"><input id="tmdbSearch" type="search" placeholder="Buscar en TMDB…"></div>
+      <button class="btn" onclick="Panel.loadTmdbCatalog()">Buscar</button></div>
+      <div class="filterPills">
+        <button id="tmdbKindMovie" class="on" onclick="Panel.setTmdbKind('movie',this)">Películas</button>
+        <button id="tmdbKindTv" onclick="Panel.setTmdbKind('tv',this)">Series</button>
+      </div></div>
+      <div class="msg" id="tmdbCatalogMsg"></div>
+      <div id="tmdbCatalogList" class="cardGrid"></div>
+      <h3>Tus películas publicadas</h3>
       <div id="moviesList" class="cardGrid"><div class="skel"></div></div>
       <div class="formSheet" id="movFormPanel" hidden><div class="formSheetCard">
         <div class="formHead"><h3 id="movFormTitle">Nueva película</h3><button class="iconBtn" aria-label="Cerrar" onclick="Panel.closeMovieForm()">✕</button></div>
@@ -362,8 +381,11 @@ body.sheetOpen{overflow:hidden}
         <p class="coverHint" id="movPosterHint" hidden>Así se verá en la app: si tu portada es vertical, se acomoda completa sin recortar, con los lados borrosos.</p>
         <label>…o enlace https de la portada</label>
         <input id="movPosterUrl" placeholder="https://…/portada.jpg" oninput="Panel.posterUrlTyped()">
-        <label>Enlace del video: MP4 directo de Internet Archive</label>
-        <div class="row videoUrlRow"><input id="movVideoUrl" placeholder="https://archive.org/download/…/pelicula.mp4" oninput="Panel.videoUrlTyped()"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video</button></div>
+        <label>Servidores de tu película: links directos MP4 o HLS (.m3u8)</label>
+        <div class="hint">Solo películas tuyas o con permiso. Pega el link directo que termina en .mp4 o .m3u8. No sirven embeds ni páginas de video. En la app: 1 servidor abre directo; varios, sale el selector con estrella en el recomendado. Para series pon Temporada y Episodio en cada servidor.</div>
+        <div id="movServers"></div>
+        <button class="btn ghost small" type="button" onclick="Panel.addServerRow()">+ Agregar servidor</button>
+        <div class="row videoUrlRow" style="margin-top:8px"><button class="btn ghost small" type="button" onclick="Panel.testVideo()">Probar video del Servidor 1</button></div>
         <details class="howto"><summary>¿Cómo sacar el enlace?</summary><p>Sube tu video .mp4 a tu cuenta de archive.org. En la página del video baja hasta <b>Download Options</b>, clic derecho en el archivo <b>MPEG4</b> (o el .mp4 original) → <b>Copiar dirección de enlace</b>. Debe empezar con https://archive.org/download/ y terminar en .mp4.</p></details>
         <p class="coverHint" id="movVideoHint" hidden></p>
         <button class="btn ghost small" type="button" id="movFindMp4Btn" hidden onclick="Panel.findArchiveMp4()">Buscar .mp4</button>
@@ -412,6 +434,20 @@ body.sheetOpen{overflow:hidden}
         <div class="switchRow"><span>Horario de reclamos</span><input id="setWindow" type="checkbox"></div>
         <div class="grid2"><div><label>Desde</label><input id="setWindowStart" type="time" value="08:00"></div>
         <div><label>Hasta</label><input id="setWindowEnd" type="time" value="22:00"></div></div>
+        <h3>Tu lista M3U</h3>
+        <label>Nombre de tu lista</label>
+        <input id="setM3uName" placeholder="Ej. Películas de Jose">
+        <label>Enlace de tu lista M3U</label>
+        <input id="setM3uUrl" placeholder="https://…/mi-lista.m3u" autocomplete="off">
+        <p class="hint">La app lee tu lista y muestra tus películas en las mismas filas de siempre: <b>group-title</b> es la categoría y <b>tvg-logo</b> es la portada. Formato: #EXTINF:-1 tvg-logo="https://…/portada.jpg" group-title="Acción",Nombre de la película y en la línea siguiente el enlace .mp4, .m3u8 o .mkv. El enlace de la lista y de cada película debe ser https. Usa un enlace sin contraseña: quien tenga la app podría verlo.</p>
+        <button class="btn ghost" onclick="Panel.testM3u()">Probar mi lista</button>
+        <div class="msg" id="m3uMsg"></div>
+        <h3>Catálogo TMDB</h3>
+        <label>Tu API key de TMDB</label>
+        <input id="setTmdbKey" type="password" placeholder="Pega tu API key de TMDB" autocomplete="off">
+        <p class="hint">La app usa TMDB solo para pósters, info, géneros y buscador. Las películas se reproducen con tus enlaces del panel o de tu lista propia.</p>
+        <button class="btn ghost" onclick="Panel.testTmdb()">Probar TMDB</button>
+        <div class="msg" id="tmdbMsg"></div>
         <button class="btn" onclick="Panel.saveSettings()">Guardar ajustes</button>
         <div class="msg" id="setMsg"></div>
       </div>
@@ -652,7 +688,7 @@ var Panel={
     var box=$(k==="mov"?"movFilters":"accFilters");
     if(box)Array.prototype.forEach.call(box.querySelectorAll("button"),function(b){
       b.classList.toggle("on",b===btn);});
-    if(k==="mov")Panel.renderMovies(); else Panel.renderAccounts();},
+    if(k==="mov"){Panel.renderMovies();Panel.renderTmdbCatalog();} else Panel.renderAccounts();},
   confirmDelete:function(title,text,fn){
     $("confirmTitle").textContent=title;$("confirmText").textContent=text;
     Panel._confirmFn=fn;$("confirmModal").hidden=false;document.body.classList.add("sheetOpen");},
@@ -686,9 +722,21 @@ var Panel={
     $("sideNav").innerHTML=NAV.map(function(n){
       return '<button id="nav-'+n[0]+'" onclick="Panel.go(\''+n[0]+'\')">'+icon(n[0])+esc(n[1])+'</button>';
     }).join("");
-    try{Panel.cfg=JSON.parse(localStorage.getItem("cjPanelCfg")||"null");}catch(e){}
-    if(!Panel.cfg||!Panel.cfg.url)Panel.cfg={url:"https://ngzcuxezrzjtpeolygvv.supabase.co",anonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5nemN1eGV6cnpqdHBlb2x5Z3Z2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzODA5MjMsImV4cCI6MjExMzk1NjkyM30.zn-bYi3GIjzwZIBaDwe2WYjCtWyeDJHseE6ET-B59cc"}; /* v3.9 proyecto de Jose ya conectado */
-    try{Panel.session=JSON.parse(localStorage.getItem("cjPanelSession")||"null");}catch(e){}
+    /* Migracion a panel oficial: mismo origen github.io, se lee la sesion
+       guardada del panel anterior (datos elegidos por Jose) y se pasa a las
+       claves oficiales. Si la config guardada apuntaba al backend anterior,
+       se descarta para no mezclar datos: toca entrar con la clave actual. */
+    var _cfgOld=null,_sesOld=null,_cfgP=null,_sesP=null;
+    try{_cfgOld=JSON.parse(localStorage.getItem("cjPanelCfg")||"null");}catch(e){}
+    try{_sesOld=JSON.parse(localStorage.getItem("cjPanelSession")||"null");}catch(e){}
+    try{_cfgP=JSON.parse(localStorage.getItem("cjPanelPruebasCfg")||"null");}catch(e){}
+    try{_sesP=JSON.parse(localStorage.getItem("cjPanelPruebasSession")||"null");}catch(e){}
+    Panel.cfg=(_cfgP&&_cfgP.url==="https://qosmmfwzjcihedqyjbnc.supabase.co")?_cfgP:((_cfgOld&&_cfgOld.url==="https://qosmmfwzjcihedqyjbnc.supabase.co")?_cfgOld:null);
+    Panel.session=(_cfgP&&_cfgP.url==="https://qosmmfwzjcihedqyjbnc.supabase.co"&&_sesP)?_sesP:((_cfgOld&&_cfgOld.url==="https://qosmmfwzjcihedqyjbnc.supabase.co")?_sesOld:null);
+    if(!Panel.cfg||!Panel.cfg.url||!Panel.cfg.anonKey)Panel.cfg={url:"https://qosmmfwzjcihedqyjbnc.supabase.co",anonKey:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvc21tZnd6amNpaGVkcXlqYm5jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0OTMwMTYsImV4cCI6MjExNDA2OTAxNn0.GQP7r-YjasL-cmkFZQp2pARx3Iopi8L_LGGCOsqOQeg"}; /* backend oficial: datos elegidos por Jose el 2026-12-29 */
+    try{localStorage.setItem("cjPanelCfg",JSON.stringify(Panel.cfg));
+      if(Panel.session)localStorage.setItem("cjPanelSession",JSON.stringify(Panel.session));
+      else localStorage.removeItem("cjPanelSession");}catch(e){}
     if(!Panel.cfg||!Panel.cfg.url||!Panel.cfg.anonKey){Panel.show("setupView");return;}
     if(Panel.session&&Panel.session.access_token){Panel.enter();}
     else Panel.show("loginView");
@@ -716,6 +764,63 @@ var Panel={
     var m=/^https:\/\/ia\d+\.us\.archive\.org\/\d+\/items\/([^/?#]+)\/(.+)$/i.exec(v);
     if(m)return "https://archive.org/download/"+m[1]+"/"+m[2];
     return v;
+  },
+
+  /* v3.87 servidores MP4/HLS propios. Se guardan en video_url (campo
+     protegido: la app solo lo recibe tras el anuncio; el catalogo
+     publico no lo expone). 1 servidor simple = enlace pelado, igual
+     que antes; varios o con datos = JSON {"v":1,"servers":[...]}. */
+  embedHost:function(url){return /(dropload|doodstream|dood\.|mixdrop|supervideo|vidsrc|streamtape|filemoon|vidhide|voe\.|upstream)/i.test(String(url||""));},
+  parseServers:function(raw){
+    var v=String(raw||"").trim();if(!v)return[];
+    if(v.charAt(0)==="{"){try{var d=JSON.parse(v);
+      return (d&&Array.isArray(d.servers))?d.servers:[];}catch(e){return[];}}
+    return [{name:"",url:v,lang:"",quality:"",order:1,recommended:true,season:"",episode:""}];
+  },
+  serverRowHtml:function(s,i){
+    s=s||{};
+    var escA=function(x){return esc(String(x==null?"":x));};
+    return '<div class="srvRow"><div class="srvHead"><b>Servidor '+(i+1)+'</b>'+
+      '<button class="btn small danger" type="button" onclick="Panel.removeServerRow(this)">Borrar</button></div>'+
+      '<label>Nombre (opcional)</label><input class="srvName" placeholder="Ej. Servidor 1" value="'+escA(s.name)+'">'+
+      '<label>Link directo MP4 o HLS</label><input class="srvUrl" '+(i===0?'id="movVideoUrl" oninput="Panel.videoUrlTyped()" ':'')+
+      'placeholder="https://…/pelicula.mp4 o https://…/lista.m3u8" value="'+escA(s.url)+'">'+
+      '<div class="srvGrid"><div><label>Idioma (opcional)</label><input class="srvLang" placeholder="Ej. Latino" value="'+escA(s.lang)+'"></div>'+
+      '<div><label>Calidad (opcional)</label><input class="srvQuality" placeholder="Ej. 1080p" value="'+escA(s.quality)+'"></div>'+
+      '<div><label>Orden</label><input class="srvOrder" type="number" min="1" value="'+escA(s.order||(i+1))+'"></div>'+
+      '<div><label>Temporada (series)</label><input class="srvSeason" type="number" min="0" placeholder="Ej. 1" value="'+escA(s.season)+'"></div>'+
+      '<div><label>Episodio (series)</label><input class="srvEpisode" type="number" min="0" placeholder="Ej. 1" value="'+escA(s.episode)+'"></div></div>'+
+      '<label class="srvRec"><input class="srvRecommended" type="checkbox" '+(s.recommended?"checked":"")+'> Recomendado (estrella en la app)</label></div>';
+  },
+  renderServerRows:function(list){
+    var box=$("movServers");if(!box)return;
+    if(!list||!list.length)list=[{}];
+    box.innerHTML=list.map(function(s,i){return Panel.serverRowHtml(s,i);}).join("");
+  },
+  addServerRow:function(){
+    var cur=Panel.collectServers(true);
+    cur.push({order:cur.length+1});
+    Panel.renderServerRows(cur);
+  },
+  removeServerRow:function(btn){
+    var row=btn.closest(".srvRow");if(row)row.remove();
+    var cur=Panel.collectServers(true);
+    Panel.renderServerRows(cur.length?cur:[{}]);
+    Panel.videoUrlTyped();
+  },
+  collectServers:function(keepEmpty){
+    var rows=document.querySelectorAll("#movServers .srvRow"),out=[];
+    rows.forEach(function(r,i){
+      var get=function(c){var el=r.querySelector(c);return el?el.value.trim():"";};
+      var s={name:get(".srvName"),url:Panel.normalizeArchiveUrl(get(".srvUrl")),
+        lang:get(".srvLang"),quality:get(".srvQuality"),
+        order:parseInt(get(".srvOrder"),10)||(i+1),
+        recommended:!!(r.querySelector(".srvRecommended")||{}).checked,
+        season:get(".srvSeason")===""?null:parseInt(get(".srvSeason"),10),
+        episode:get(".srvEpisode")===""?null:parseInt(get(".srvEpisode"),10)};
+      if(s.url||keepEmpty)out.push(s);
+    });
+    return out;
   },
   findArchiveMp4:function(){
     var v=$("movVideoUrl").value.trim();
@@ -753,7 +858,8 @@ var Panel={
       Panel.toast(t);}
     if(!url){cerca("Primero pega el enlace del video.");return;}
     if(/archive\.org\/details\//i.test(url)){Panel.videoUrlTyped();Panel.toast("Ese enlace es de la página (details). Toca Buscar .mp4.");return;}
-    if(Panel.isYouTubeUrl(url)){cerca("Es YouTube: en la app se reproduce dentro, no hace falta probarlo aquí.");return;}
+    if(Panel.embedHost(url)||Panel.isYouTubeUrl(url)){cerca("Ese no es un link directo MP4/HLS. Pega el .mp4 o .m3u8 de tu película.");return;}
+    if(/\.m3u8(\?|#|$)/i.test(url)){cerca("Es HLS (.m3u8): se prueba en la app, aquí no se puede.");return;}
     if(!/^https:\/\//.test(url)||!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)){
       cerca("Pega un enlace directo .mp4 de Internet Archive para probarlo.");return;}
     var modal=$("videoTestModal"),player=$("videoTestPlayer"),msg=$("videoTestMsg");
@@ -1345,11 +1451,10 @@ var Panel={
     box.innerHTML=list.length?list.map(function(m,i){
       var src=Panel.posterSrc(m);
       var scheduled=!!(m.publish_at&&Date.parse(m.publish_at)>now);
-      var linkType=m.video_kind!=="link"||!m.video_url
+      var srvList=Panel.parseServers(m.video_url);
+      var linkType=m.video_kind!=="link"||!srvList.length
         ? '<span class="pill r">Sin video</span>'
-        : Panel.isArchiveMp4(m.video_url)?'<span class="pill g">Internet Archive</span>'
-        : Panel.isYouTubeUrl(m.video_url)?'<span class="pill y">YouTube</span>'
-        : '<span class="pill">Enlace https</span>';
+        : '<span class="pill g">'+srvList.length+(srvList.length===1?" servidor MP4/HLS":" servidores MP4/HLS")+'</span>';
       var thumb=src
         ? '<img class="posterThumb" loading="lazy" decoding="async" src="'+esc(src)+'" alt="" onerror="Panel.posterFallback(this)">'
         : '<div class="posterThumb posterThumbFallback">'+icon("film")+'</div>';
@@ -1387,14 +1492,82 @@ var Panel={
       Panel.toast("Respaldo descargado");
     }).catch(function(e){Panel.toast(Panel.friendlyError(e));});
   },
+  tmdbKind:"movie",tmdbCatalog:[],
+  tmdbGenres:{28:"Acción",12:"Aventura",16:"Animación",35:"Comedia",80:"Crimen",99:"Documental",18:"Drama",10751:"Familia",14:"Fantasía",36:"Historia",27:"Terror",10402:"Música",9648:"Misterio",10749:"Romance",878:"Ciencia ficción",53:"Suspense",10752:"Bélica",37:"Western",10759:"Acción",10762:"Infantil",10765:"Ciencia ficción",10766:"Telenovela"},
+  setTmdbKind:function(kind,btn){Panel.tmdbKind=kind;
+    $("tmdbKindMovie").classList.toggle("on",kind==="movie");
+    $("tmdbKindTv").classList.toggle("on",kind==="tv");
+    Panel.loadTmdbCatalog();},
+  tmdbKey:function(){return ($("setTmdbKey")?$("setTmdbKey").value.trim():"");},
+  loadTmdbCatalog:function(){
+    var key=Panel.tmdbKey(),box=$("tmdbCatalogList");
+    if(!key){Panel.msg("tmdbCatalogMsg","Primero pega tu API key de TMDB en Ajustes y guarda.");return;}
+    var q=$("tmdbSearch").value.trim(),kind=Panel.tmdbKind;
+    Panel.msg("tmdbCatalogMsg","Cargando catálogo TMDB…",true);
+    var url=q?("https://api.themoviedb.org/3/search/"+kind+"?api_key="+encodeURIComponent(key)+"&language=es&query="+encodeURIComponent(q)+"&page=1")
+      :("https://api.themoviedb.org/3/discover/"+kind+"?api_key="+encodeURIComponent(key)+"&language=es&sort_by=popularity.desc&page=1");
+    fetch(url).then(function(r){if(!r.ok)throw new Error("tmdb");return r.json();})
+    .then(function(d){Panel.tmdbCatalog=(d.results||[]).map(function(r){
+        var g=(r.genre_ids||[]).map(function(id){return Panel.tmdbGenres[id];}).filter(Boolean);
+        if(kind==="tv")g.push("Serie");
+        return {tmdbId:r.id,kind:kind,title:r.title||r.name||"",genre:g.join(" · "),
+          year:String(r.release_date||r.first_air_date||"").slice(0,4),
+          desc:r.overview||"",poster:r.poster_path?("https://image.tmdb.org/t/p/w500"+r.poster_path):""};});
+      Panel.msg("tmdbCatalogMsg","",true);Panel.renderTmdbCatalog();})
+    .catch(function(){Panel.msg("tmdbCatalogMsg","No se pudo cargar TMDB. Revisa tu API key en Ajustes.");});
+  },
+  renderTmdbCatalog:function(){
+    var box=$("tmdbCatalogList");if(!box)return;
+    box.innerHTML=Panel.tmdbCatalog.length?Panel.tmdbCatalog.map(function(m,i){
+      var own=Panel.movies.filter(function(x){return x.title.toLowerCase()===m.title.toLowerCase();})[0];
+      return '<div class="item">'+(m.poster?'<img class="posterThumb" loading="lazy" src="'+esc(m.poster)+'" alt="">':'<div class="posterThumb posterThumbFallback">'+icon("film")+'</div>')+
+      '<div class="cardBody"><h4>'+esc(m.title)+' '+(own?'<span class="pill g">En tu panel</span>':'<span class="pill y">Solo catálogo</span>')+'</h4>'+
+      '<p>'+esc([m.genre,m.year].filter(Boolean).join(" · "))+'</p>'+
+      '<div class="actions"><button class="btn small" onclick="Panel.addTmdbToPanel('+i+')">'+(own?"Editar todo":"Añadir a la app")+'</button>'+
+      '<button class="btn small ghost" onclick="Panel.addTmdbToPanel('+i+',\'movPosterUrl\')">Portada</button>'+
+      '<button class="btn small ghost" onclick="Panel.addTmdbToPanel('+i+',\'movTrailer\')">Tráiler</button>'+
+      '<button class="btn small ghost" onclick="Panel.addTmdbToPanel('+i+',\'movVideoUrl\')">Video</button></div></div></div>';
+    }).join(""):'<div class="empty">Toca Buscar para ver el catálogo TMDB.</div>';
+  },
+  tmdbTrailer:function(i,open){
+    var m=Panel.tmdbCatalog[i],key=Panel.tmdbKey();if(!m||!key)return Promise.resolve("");
+    return fetch("https://api.themoviedb.org/3/"+m.kind+"/"+m.tmdbId+"/videos?api_key="+encodeURIComponent(key)+"&language=es")
+    .then(function(r){return r.json();}).then(function(d){
+      var v=(d.results||[]).filter(function(x){return x.site==="YouTube"&&x.type==="Trailer";})[0]
+        ||(d.results||[]).filter(function(x){return x.site==="YouTube";})[0];
+      var url=v?("https://www.youtube.com/watch?v="+v.key):"";
+      if(open){if(url)window.open(url,"_blank");else Panel.toast("TMDB no tiene tráiler para esta.");}
+      return url;}).catch(function(){return "";});
+  },
+  addTmdbToPanel:function(i,focusId){
+    var m=Panel.tmdbCatalog[i];if(!m)return;
+    var own=Panel.movies.filter(function(x){return x.title.toLowerCase()===m.title.toLowerCase();})[0];
+    if(own){Panel.editMovie(own.id);
+      if(focusId)setTimeout(function(){var el=$(focusId);if(el){el.focus();el.scrollIntoView({block:"center"});}},80);
+      if(!$("movTrailer").value)Panel.tmdbTrailer(i,false).then(function(u){
+        if(u&&!$("movTrailer").value){$("movTrailer").value=u;Panel.trailerTyped();}});
+      return;}
+    Panel.resetMovieForm();
+    $("movTitle").value=m.title;$("movGenre").value=m.genre;$("movYear").value=m.year;
+    $("movDesc").value=m.desc;$("movPosterUrl").value=m.poster;
+    $("movPublished").checked=true;$("movFormTitle").textContent="Añadir desde TMDB";
+    Panel.posterPreviewShow(m.poster);Panel.openSheet("movFormPanel");
+    if(focusId)setTimeout(function(){var el=$(focusId);if(el){el.focus();el.scrollIntoView({block:"center"});}},80);
+    Panel.tmdbTrailer(i,false).then(function(u){
+      if(u&&!$("movTrailer").value){$("movTrailer").value=u;Panel.trailerTyped();
+        Panel.msg("movMsg","Tráiler puesto solo. Pega tu enlace de video y guarda para publicarla.",true);}
+      else Panel.msg("movMsg","Pega tu enlace de video y tu tráiler, y guarda para publicarla.",true);});
+  },
   copyMovieLink:function(id){
     var m=Panel.movies.filter(function(x){return x.id===id;})[0];
-    if(m&&m.video_url)Panel.copyText(m.video_url);
+    var svcs=m?Panel.parseServers(m.video_url):[];
+    if(svcs.length&&svcs[0].url)Panel.copyText(svcs[0].url);
     else Panel.toast("Esta película no tiene enlace de video.");
   },
   resetMovieForm:function(close){
-    ["movId","movTitle","movGenre","movYear","movDuration","movDesc","movPosterUrl","movVideoUrl","movPublishAt","movTrailer"]
+    ["movId","movTitle","movGenre","movYear","movDuration","movDesc","movPosterUrl","movPublishAt","movTrailer"]
       .forEach(function(id){$(id).value="";});
+    Panel.renderServerRows([{}]);
     Panel._revokeObjUrl("movPoster");Panel.closeTestVideo();
     $("movPosterFile").value="";Panel._posterImg=null;Panel.posterPreviewShow("");
     Panel.videoUrlTyped();Panel.trailerTyped();
@@ -1408,7 +1581,7 @@ var Panel={
     $("movId").value=m.id;$("movTitle").value=m.title;$("movGenre").value=m.genre||"";
     $("movYear").value=m.year||"";$("movDuration").value=m.duration||"";
     $("movDesc").value=m.description||"";$("movPosterUrl").value=m.poster_url||"";
-    $("movVideoUrl").value=m.video_kind==="link"?(m.video_url||""):"";
+    Panel.renderServerRows(m.video_kind==="link"?Panel.parseServers(m.video_url):[{}]);
     $("movPublished").checked=!!m.published;
     $("movPublishAt").value=m.publish_at?(function(d){var p=function(n){return(n<10?"0":"")+n;};
       return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());})(new Date(m.publish_at)):"";
@@ -1552,11 +1725,20 @@ var Panel={
       published:$("movPublished").checked,publish_at:$("movPublishAt").value?new Date($("movPublishAt").value).toISOString():null,trailer_url:$("movTrailer").value.trim(),updated_at:new Date().toISOString()};
     if(!body.title){Panel.msg("movMsg","Escribe el título de la película.");return;}
     if(body.poster_url&&body.poster_url.indexOf("https://")!==0){Panel.msg("movMsg","La portada debe ser un enlace https.");return;}
-    var videoUrl=Panel.normalizeArchiveUrl($("movVideoUrl").value);
-    $("movVideoUrl").value=videoUrl;
-    if(videoUrl&&videoUrl.indexOf("https://")!==0){Panel.msg("movMsg","El video debe ser un enlace https.");return;}
-    if(videoUrl&&!Panel.isYouTubeUrl(videoUrl)&&!/\.(mp4|webm|mov|m4v|m3u8)(\?|#|$)/i.test(videoUrl)){
-      Panel.msg("movMsg","Ese enlace no es un video directo. Pega el .mp4 de Internet Archive (Download Options → MPEG4 → Copiar dirección de enlace).");return;}
+    var servers=Panel.collectServers(false);
+    for(var si=0;si<servers.length;si++){
+      var su=servers[si].url;
+      if(Panel.embedHost(su)||Panel.isYouTubeUrl(su)||su.indexOf("https://")!==0||!/\.(mp4|m3u8)(\?|#|$)/i.test(su)){
+        Panel.msg("movMsg","Servidor "+(si+1)+": pega solo un link directo https que termine en .mp4 o .m3u8, de tu propia película. No sirven embeds ni páginas de video.");return;}
+      if((servers[si].season==null)!==(servers[si].episode==null)){
+        Panel.msg("movMsg","Servidor "+(si+1)+": en series pon Temporada y Episodio, los dos.");return;}
+    }
+    servers.sort(function(x,y){return x.order-y.order;});
+    servers.forEach(function(s,i){if(!s.name)s.name="Servidor "+(i+1);});
+    if(servers.length&&!servers.some(function(s){return s.recommended;}))servers[0].recommended=true;
+    var simpleOne=servers.length===1&&!servers[0].lang&&!servers[0].quality&&
+      servers[0].season==null&&servers[0].episode==null;
+    var videoUrl=!servers.length?"":(simpleOne?servers[0].url:JSON.stringify({v:1,servers:servers}));
     if(body.trailer_url&&body.trailer_url.indexOf("https://")!==0){Panel.msg("movMsg","El tráiler debe ser un enlace https.");return;}
     if(body.trailer_url&&!Panel.isYouTubeUrl(body.trailer_url)&&!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(body.trailer_url)){
       Panel.msg("movMsg","El tráiler debe ser un enlace de YouTube o un .mp4 directo.");return;}
@@ -1564,8 +1746,11 @@ var Panel={
     $("movSaveBtn").disabled=true;$("movSaveBtn").textContent="Guardando…";
     var existing=id?Panel.movies.filter(function(x){return x.id===id;})[0]:null;
     if(videoUrl){body.video_kind="link";body.video_url=videoUrl;body.video_path="";}
-    else if(existing&&existing.video_kind==="link"){body.video_kind="link";body.video_url=existing.video_url;body.video_path="";}
-    else {body.video_kind="none";body.video_url="";body.video_path="";body.published=false;}
+    /* v3.87: sin servidores en el formulario = sin video (borrar es borrar) */
+    else {body.video_kind="none";body.video_url="";body.video_path="";
+      /* v3.79: se respeta "Publicada" aunque todavia no haya video:
+         asi el trailer se ve en la app; el MP4 se agrega despues. */
+      Panel._saveNote=body.published?" Sin video todavía: en la app se ve con su tráiler; agrega el MP4 cuando lo tengas.":"";}
     var first=id
       ?Panel.api("/rest/v1/movies?id=eq."+id,{method:"PATCH",body:body,headers:{Prefer:"return=representation"}})
       :Panel.api("/rest/v1/movies",{method:"POST",body:body,headers:{Prefer:"return=representation"}});
@@ -1590,7 +1775,8 @@ var Panel={
       $("movSaveBtn").disabled=false;$("movSaveBtn").textContent="Guardar película";
       var note=Panel._posterNote;Panel._posterNote="";
       Panel.resetMovieForm(true);Panel.loadMovies();Panel.loadSummary();
-      Panel.msg("movListMsg","Película guardada. Si está publicada, ya se ve en la app."+(note?" "+note:""),true);
+      Panel.msg("movListMsg","Película guardada. Si está publicada, ya se ve en la app."+(note?" "+note:"")+(Panel._saveNote||""),true);
+      Panel._saveNote="";
       Panel.toast("Película guardada");
     }).catch(function(e){
       $("movSaveBtn").disabled=false;$("movSaveBtn").textContent="Guardar película";
@@ -1682,9 +1868,53 @@ var Panel={
       $("setWindow").checked=!!s.claim_window;
       $("setWindowStart").value=String(s.claim_start||"08:00").slice(0,5);
       $("setWindowEnd").value=String(s.claim_end||"22:00").slice(0,5);
+      if(s.m3u_url&&!Panel.m3uValid(s.m3u_url)){
+        $("setM3uName").value="";$("setM3uUrl").value="";
+        Panel.msg("m3uMsg","La lista guardada antes no se usa en la oficial. Pon tu lista propia en https y guarda los ajustes.");
+      }else{
+        $("setM3uName").value=s.m3u_name||"";
+        $("setM3uUrl").value=s.m3u_url||"";
+      }
+      $("setTmdbKey").value=s.tmdb_api_key||"";
     }).catch(function(){});
   },
+  m3uBlocked:function(url){
+    try{var h=new URL(String(url||"")).hostname.toLowerCase();
+      return h==="tecnotv.club"||h.slice(-13)===".tecnotv.club";}
+    catch(e){return /tecnotv\.club/i.test(String(url||""));}
+  },
+  m3uValid:function(url){
+    url=String(url||"").trim();if(!url)return true;
+    if(Panel.m3uBlocked(url))return false;
+    try{var u=new URL(url);return u.protocol==="https:"&&!!u.hostname;}
+    catch(e){return false;}
+  },
+  testM3u:function(){
+    var url=$("setM3uUrl").value.trim();
+    if(!url){Panel.msg("m3uMsg","Pega primero el enlace de tu lista M3U.");return;}
+    if(!Panel.m3uValid(url)){Panel.msg("m3uMsg","Esa lista no se puede usar en la app oficial. Pon tu lista propia con enlace https.");return;}
+    Panel.msg("m3uMsg","Leyendo tu lista…",true);
+    fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text();})
+    .then(function(text){
+      var entries=(text.match(/#EXTINF/gi)||[]).length;
+      var links=(text.match(/^https?:\/\/\S+$/gim)||[]).length;
+      var first=(text.match(/#EXTINF[^\n]*,([^\n]+)/i)||[])[1]||"";
+      if(links)Panel.msg("m3uMsg","Lista leída: "+links+" enlaces"+(entries?" ("+entries+" con nombre)":"")+(first?". Primera: "+first.trim().slice(0,60):"")+". Guarda los ajustes para verla en la app.",true);
+      else Panel.msg("m3uMsg","Se leyó el enlace pero no hay películas. Revisa el formato M3U.");
+    }).catch(function(){Panel.msg("m3uMsg","No se pudo leer la lista desde aquí. Puede ser el enlace o que el servidor no deja leerla desde el navegador; la app la intentará igual al guardar.");});
+  },
+  testTmdb:function(){
+    var key=$("setTmdbKey").value.trim();
+    if(!key){Panel.msg("tmdbMsg","Pega primero tu API key de TMDB.");return;}
+    Panel.msg("tmdbMsg","Probando TMDB…",true);
+    fetch("https://api.themoviedb.org/3/discover/movie?api_key="+encodeURIComponent(key)+"&language=es&sort_by=popularity.desc&page=1")
+    .then(function(r){if(!r.ok)throw new Error("tmdb "+r.status);return r.json();})
+    .then(function(d){Panel.msg("tmdbMsg","TMDB funciona: "+((d.results||[]).length)+" películas populares. Guarda los ajustes para verlas en la app.",true);})
+    .catch(function(){Panel.msg("tmdbMsg","TMDB rechazó la clave. Revisa que sea tu API key (v3) completa.");});
+  },
   saveSettings:function(){
+    var m3uUrl=$("setM3uUrl").value.trim();
+    if(m3uUrl&&!Panel.m3uValid(m3uUrl)){Panel.msg("setMsg","Tu lista M3U debe ser propia y con enlace https. Esa lista no se guarda.");return;}
     var body={claim_limit:parseInt($("setLimit").value,10),
       ads_enabled:$("setAds").checked,ad_on_claim:$("setAdClaim").checked,
       ad_before_movie:$("setAdMovie").checked,anti_block:$("setAntiBlock").checked,
@@ -1697,6 +1927,9 @@ var Panel={
       claim_window:$("setWindow").checked,
       claim_start:$("setWindowStart").value||"08:00",
       claim_end:$("setWindowEnd").value||"22:00",
+      m3u_name:$("setM3uName").value.trim().slice(0,60),
+      m3u_url:m3uUrl,
+      tmdb_api_key:$("setTmdbKey").value.trim(),
       updated_at:new Date().toISOString()};
     Panel.api("/rest/v1/app_settings?id=eq.1",{method:"PATCH",body:body,headers:{Prefer:"return=minimal"}})
     .then(function(){Panel.msg("setMsg","Ajustes guardados. La app los toma sola.",true);})
