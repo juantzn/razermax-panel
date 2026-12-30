@@ -1,10 +1,10 @@
 {
-  "versionCode": 115,
-  "versionName": "3.94",
+  "versionCode": 116,
+  "versionName": "3.95",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: multiidiomas en Audio y subtitulos (Espanol/Ingles con nombre claro, subtitulos si o no) y recuerda tu idioma elegido. La interfaz no cambia.",
+  "notas": "Razer Max oficial: ahora puedes agregar varias listas M3U propias en tu panel (hasta 10) y los titulos de todas se mezclan en la app sin duplicados. La interfaz no cambia.",
   "obligatorio": true,
   "sizeBytes": 353633,
-  "sha256": "b8cb539fda053b85b0454562bbfda02a1ba8a7e98c1d99f8667d73629287e8fa",
+  "sha256": "778540bdcadec2b862e7621c003503d52b713c2d1dc96e58eeddfaabfd458e56",
   "size": 353633
 }

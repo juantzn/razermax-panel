@@ -257,6 +257,11 @@ main h2{font-size:26px;line-height:1.15}
 .saveBar .btn{min-height:54px;font-size:16px}
 .saveBar .msg{margin:10px 0 0}
 .stackBtns{display:grid;gap:10px}
+.m3uRow{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;background:var(--card2)}
+.m3uRowHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.m3uRowHead b{font-size:14px}
+.m3uRowBtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m3uRow .msg{margin-top:8px}
 .stackBtns .btn{min-height:50px}
 .srvRow{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
 .srvRow .srvHead{margin-bottom:10px}
@@ -726,20 +731,17 @@ img.svcThumb,img.posterThumb{animation:coverIn .34s var(--ease-out) backwards}
         <div class="switchRow"><span>Mostrar el mensaje</span><input id="setAnnActive" type="checkbox"></div>
       </div>
       <div class="panel settingsCard">
-        <div class="settingsHead"><h3>Tu lista M3U</h3><p>Solo tu lista propia, en https.</p></div>
-        <label>Nombre de tu lista</label>
-        <input id="setM3uName" placeholder="Ej. Películas de Jose">
-        <label>Enlace de tu lista M3U</label>
-        <input id="setM3uUrl" placeholder="https://…/mi-lista.m3u" autocomplete="off">
-        <details class="howto"><summary>Formato de tu lista</summary><p><b>group-title</b> es la categoría y <b>tvg-logo</b> la portada. En la línea siguiente va el enlace .mp4, .m3u8 o .mkv. Todo en https y sin contraseña: quien tenga la app podría ver los enlaces.</p></details>
-        <button class="btn ghost" onclick="Panel.testM3u()">Probar mi lista</button>
+        <div class="settingsHead"><h3>Tus listas M3U</h3><p>Solo tus listas propias, en https. Puedes agregar hasta 10.</p></div>
+        <div id="m3uLists"></div>
+        <button class="btn ghost" id="m3uAddBtn" onclick="Panel.addM3uList()">Agregar otra lista</button>
+        <details class="howto"><summary>Formato de tus listas</summary><p><b>group-title</b> es la categoría y <b>tvg-logo</b> la portada. En la línea siguiente va el enlace .mp4, .m3u8 o .mkv. Todo en https y sin contraseña: quien tenga la app podría ver los enlaces. Los títulos de todas tus listas se mezclan en la app sin duplicados.</p></details>
         <div class="msg" id="m3uMsg"></div>
       </div>
       <div class="panel settingsCard">
         <div class="settingsHead"><h3>Catálogo TMDB</h3><p>Solo portadas, info, géneros y buscador.</p></div>
         <label>Tu API key de TMDB</label>
         <input id="setTmdbKey" type="password" placeholder="Pega tu API key de TMDB" autocomplete="off">
-        <p class="hint">Las películas se reproducen con tus enlaces del panel o de tu lista propia.</p>
+        <p class="hint">Las películas se reproducen con tus enlaces del panel o de tus listas propias.</p>
         <button class="btn ghost" onclick="Panel.testTmdb()">Probar TMDB</button>
         <div class="msg" id="tmdbMsg"></div>
       </div>
@@ -2212,13 +2214,13 @@ var Panel={
       $("setWindow").checked=!!s.claim_window;
       $("setWindowStart").value=String(s.claim_start||"08:00").slice(0,5);
       $("setWindowEnd").value=String(s.claim_end||"22:00").slice(0,5);
-      if(s.m3u_url&&!Panel.m3uValid(s.m3u_url)){
-        $("setM3uName").value="";$("setM3uUrl").value="";
-        Panel.msg("m3uMsg","La lista guardada antes no se usa en la oficial. Pon tu lista propia en https y guarda los ajustes.");
-      }else{
-        $("setM3uName").value=s.m3u_name||"";
-        $("setM3uUrl").value=s.m3u_url||"";
-      }
+      /* v3.95: varias listas; la unica de antes se migra sola. */
+      var savedLists=Array.isArray(s.m3u_lists)&&s.m3u_lists.length?s.m3u_lists
+        :((s.m3u_url||s.m3u_name)?[{name:s.m3u_name||"",url:s.m3u_url||""}]:[]);
+      var goodLists=savedLists.filter(function(l){return l&&l.url&&Panel.m3uValid(l.url);});
+      Panel.renderM3uLists(goodLists);
+      if(savedLists.length&&goodLists.length<savedLists.length)
+        Panel.msg("m3uMsg","Una lista guardada antes no se usa en la oficial y quedó fuera. Pon solo tus listas propias en https y guarda los ajustes.");
       $("setTmdbKey").value=s.tmdb_api_key||"";
     }).catch(function(){});
   },
@@ -2233,19 +2235,72 @@ var Panel={
     try{var u=new URL(url);return u.protocol==="https:"&&!!u.hostname;}
     catch(e){return false;}
   },
-  testM3u:function(){
-    var url=$("setM3uUrl").value.trim();
-    if(!url){Panel.msg("m3uMsg","Pega primero el enlace de tu lista M3U.");return;}
-    if(!Panel.m3uValid(url)){Panel.msg("m3uMsg","Esa lista no se puede usar en la app oficial. Pon tu lista propia con enlace https.");return;}
-    Panel.msg("m3uMsg","Leyendo tu lista…",true);
+  /* v3.95: varias listas M3U propias (max 10), parejas y ordenadas. */
+  renderM3uLists:function(lists){
+    lists=(Array.isArray(lists)&&lists.length?lists:[{name:"",url:""}]).slice(0,10);
+    $("m3uLists").innerHTML=lists.map(function(l,i){
+      return '<div class="m3uRow" data-m3u-row="'+i+'">'
+        +'<div class="m3uRowHead"><b>Lista '+(i+1)+'</b></div>'
+        +'<label>Nombre de tu lista</label>'
+        +'<input class="m3uName" placeholder="Ej. Películas de Jose" value="'+esc(l.name||"")+'">'
+        +'<label>Enlace de tu lista M3U</label>'
+        +'<input class="m3uUrl" placeholder="https://…/mi-lista.m3u" autocomplete="off" value="'+esc(l.url||"")+'">'
+        +'<div class="m3uRowBtns"><button class="btn ghost small" onclick="Panel.testM3u('+i+')">Probar esta lista</button>'
+        +'<button class="btn danger small" onclick="Panel.removeM3uList('+i+')">Quitar</button></div>'
+        +'<div class="msg m3uRowMsg"></div></div>';
+    }).join("");
+    var add=$("m3uAddBtn"); if(add)add.disabled=lists.length>=10;
+  },
+  collectM3uLists:function(){
+    var rows=document.querySelectorAll("#m3uLists .m3uRow"), out=[], seen={};
+    for(var i=0;i<rows.length&&out.length<10;i++){
+      var name=rows[i].querySelector(".m3uName").value.trim().slice(0,60);
+      var url=rows[i].querySelector(".m3uUrl").value.trim();
+      if(!url)continue;
+      if(seen[url])continue;
+      seen[url]=1; out.push({name:name,url:url});
+    }
+    return out;
+  },
+  addM3uList:function(){
+    var lists=Panel.collectM3uLists();
+    /* conservar tambien la fila vacia que se esta escribiendo */
+    var rows=document.querySelectorAll("#m3uLists .m3uRow");
+    if(rows.length>=10){Panel.msg("m3uMsg","Máximo 10 listas.");return;}
+    var all=[];
+    for(var i=0;i<rows.length;i++)all.push({
+      name:rows[i].querySelector(".m3uName").value,
+      url:rows[i].querySelector(".m3uUrl").value});
+    all.push({name:"",url:""});
+    Panel.renderM3uLists(all);
+    var names=document.querySelectorAll("#m3uLists .m3uName");
+    if(names.length)names[names.length-1].focus();
+  },
+  removeM3uList:function(i){
+    var rows=document.querySelectorAll("#m3uLists .m3uRow"), all=[];
+    for(var j=0;j<rows.length;j++)if(j!==i)all.push({
+      name:rows[j].querySelector(".m3uName").value,
+      url:rows[j].querySelector(".m3uUrl").value});
+    Panel.renderM3uLists(all.length?all:[{name:"",url:""}]);
+    Panel.msg("m3uMsg","Lista quitada. Guarda los ajustes para aplicar.",true);
+  },
+  testM3u:function(i){
+    var rows=document.querySelectorAll("#m3uLists .m3uRow");
+    var row=rows[i||0]; if(!row)return;
+    var url=row.querySelector(".m3uUrl").value.trim();
+    var msgEl=row.querySelector(".m3uRowMsg");
+    function say(t,good){msgEl.className="msg m3uRowMsg"+(good?" good":" err");msgEl.textContent=t;}
+    if(!url){say("Pega primero el enlace de esta lista M3U.");return;}
+    if(!Panel.m3uValid(url)){say("Esa lista no se puede usar en la app oficial. Pon tu lista propia con enlace https.");return;}
+    say("Leyendo tu lista…",true);
     fetch(url,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.text();})
     .then(function(text){
       var entries=(text.match(/#EXTINF/gi)||[]).length;
       var links=(text.match(/^https?:\/\/\S+$/gim)||[]).length;
       var first=(text.match(/#EXTINF[^\n]*,([^\n]+)/i)||[])[1]||"";
-      if(links)Panel.msg("m3uMsg","Lista leída: "+links+" enlaces"+(entries?" ("+entries+" con nombre)":"")+(first?". Primera: "+first.trim().slice(0,60):"")+". Guarda los ajustes para verla en la app.",true);
-      else Panel.msg("m3uMsg","Se leyó el enlace pero no hay películas. Revisa el formato M3U.");
-    }).catch(function(){Panel.msg("m3uMsg","No se pudo leer la lista desde aquí. Puede ser el enlace o que el servidor no deja leerla desde el navegador; la app la intentará igual al guardar.");});
+      if(links)say("Lista leída: "+links+" enlaces"+(entries?" ("+entries+" con nombre)":"")+(first?". Primera: "+first.trim().slice(0,60):"")+". Guarda los ajustes para verla en la app.",true);
+      else say("Se leyó el enlace pero no hay películas. Revisa el formato M3U.");
+    }).catch(function(){say("No se pudo leer la lista desde aquí. Puede ser el enlace o que el servidor no deja leerla desde el navegador; la app la intentará igual al guardar.");});
   },
   testTmdb:function(){
     var key=$("setTmdbKey").value.trim();
@@ -2257,8 +2312,11 @@ var Panel={
     .catch(function(){Panel.msg("tmdbMsg","TMDB rechazó la clave. Revisa que sea tu API key (v3) completa.");});
   },
   saveSettings:function(){
-    var m3uUrl=$("setM3uUrl").value.trim();
-    if(m3uUrl&&!Panel.m3uValid(m3uUrl)){Panel.msg("setMsg","Tu lista M3U debe ser propia y con enlace https. Esa lista no se guarda.");return;}
+    var m3uLists=Panel.collectM3uLists();
+    for(var mi=0;mi<m3uLists.length;mi++){
+      if(!Panel.m3uValid(m3uLists[mi].url)){
+        Panel.msg("setMsg","La lista "+(mi+1)+" debe ser propia y con enlace https. Esa lista no se guarda.");return;}
+    }
     var body={claim_limit:parseInt($("setLimit").value,10),
       ads_enabled:$("setAds").checked,ad_on_claim:$("setAdClaim").checked,
       ad_before_movie:$("setAdMovie").checked,anti_block:$("setAntiBlock").checked,
@@ -2271,13 +2329,27 @@ var Panel={
       claim_window:$("setWindow").checked,
       claim_start:$("setWindowStart").value||"08:00",
       claim_end:$("setWindowEnd").value||"22:00",
-      m3u_name:$("setM3uName").value.trim().slice(0,60),
-      m3u_url:m3uUrl,
+      /* v3.95: todas en m3u_lists; la primera espejada en los campos
+         de siempre para que una app anterior siga viendo una lista. */
+      m3u_lists:m3uLists,
+      m3u_name:m3uLists.length?m3uLists[0].name:"",
+      m3u_url:m3uLists.length?m3uLists[0].url:"",
       tmdb_api_key:$("setTmdbKey").value.trim(),
       updated_at:new Date().toISOString()};
     Panel.api("/rest/v1/app_settings?id=eq.1",{method:"PATCH",body:body,headers:{Prefer:"return=minimal"}})
     .then(function(){Panel.msg("setMsg","Ajustes guardados. La app los toma sola.",true);})
-    .catch(function(e){Panel.msg("setMsg",Panel.friendlyError(e));});
+    .catch(function(e){
+      /* Sin la migracion v3.95 la columna m3u_lists no existe: se
+         guarda igual la primera lista y se avisa, sin perder ajustes. */
+      if(/m3u_lists|schema cache|column/i.test(String((e&&e.message)||e))){
+        var body2=Object.assign({},body); delete body2.m3u_lists;
+        Panel.api("/rest/v1/app_settings?id=eq.1",{method:"PATCH",body:body2,headers:{Prefer:"return=minimal"}})
+        .then(function(){Panel.msg("setMsg","Ajustes guardados con tu primera lista. Falta activar varias listas en el servidor; avísale a Muse.");})
+        .catch(function(e2){Panel.msg("setMsg",Panel.friendlyError(e2));});
+        return;
+      }
+      Panel.msg("setMsg",Panel.friendlyError(e));
+    });
   }
 };
 Panel.init();
