@@ -1,10 +1,10 @@
 {
-  "versionCode": 121,
-  "versionName": "4.00",
+  "versionCode": 122,
+  "versionName": "4.01",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: si tu servidor sigue limitando conexiones (HTTP 429), la app lo recuerda entre aperturas, espera con cuenta visible hasta 2 minutos sin pedir nada y reintenta con una sola conexion, sin sonda ni precarga. La interfaz no cambia.",
+  "notas": "Razer Max oficial: sigue las redirecciones internas de tu servidor https salto a salto (con cookies), prueba un reintento con compatibilidad VLC si el servidor rechaza el navegador, y si falla muestra el detalle tecnico sin filtrar tu enlace. La interfaz no cambia.",
   "obligatorio": true,
-  "sizeBytes": 365921,
-  "sha256": "8687561d87a8c4e663be6f5ef8821750f979ae17f764c1111af4cceec8dc7fea",
-  "size": 365921
+  "sizeBytes": 370017,
+  "sha256": "b7144cbf07eb2c714c3b2944681fd224a94e82043be1365b44fed522cc075991",
+  "size": 370017
 }
