@@ -1,10 +1,10 @@
 {
-  "versionCode": 113,
-  "versionName": "3.92",
+  "versionCode": 114,
+  "versionName": "3.93",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: ahora reproduce videos cortos propios por http solo desde tu red local (192.168...). El http publico sigue bloqueado. La interfaz no cambia.",
+  "notas": "Razer Max oficial: los videos HTTPS cargan mas rapido y se traban menos (pedazos mas grandes, rescate de pedazo lento y mas buffer en Wi-Fi). La interfaz no cambia.",
   "obligatorio": true,
   "sizeBytes": 349537,
-  "sha256": "6027c359de39bcbf7a7717d7babe845dd3cee46e402d5d992dc1bac195f61cf7",
+  "sha256": "0c6e25a2422aa77ea0f8e3e1ede8b1a24092f42bc8532275c8ffb9f1ea9ed220",
   "size": 349537
 }
