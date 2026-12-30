@@ -1,10 +1,10 @@
 {
-  "versionCode": 118,
-  "versionName": "3.97",
+  "versionCode": 119,
+  "versionName": "3.98",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: las portadas y fondos oficiales de TMDB se quedan aunque vincules tu video; los avisos de novedades llegan agrupados en uno solo. La interfaz no cambia.",
+  "notas": "Razer Max oficial: los videos https de otros servidores ya no cortan a los 2-3 segundos; si el servidor rechaza cargar por pedazos, la app reintenta en modo simple y el error final dice la causa. La interfaz no cambia.",
   "obligatorio": true,
-  "sizeBytes": 357729,
-  "sha256": "994bbb9486b1ab5100eadacf4cbcecad3f6717bddd27e55908a60b212f5c5f77",
-  "size": 357729
+  "sizeBytes": 361825,
+  "sha256": "9cc56b1ad2e1d564eac8b3dec603e1574ff0a3b0621cf0b5200c0c8f5fbb3490",
+  "size": 361825
 }
