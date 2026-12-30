@@ -1,10 +1,10 @@
 {
-  "versionCode": 119,
-  "versionName": "3.98",
+  "versionCode": 120,
+  "versionName": "3.99",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: los videos https de otros servidores ya no cortan a los 2-3 segundos; si el servidor rechaza cargar por pedazos, la app reintenta en modo simple y el error final dice la causa. La interfaz no cambia.",
+  "notas": "Razer Max oficial: si tu servidor limita las conexiones (HTTP 429), la app espera lo que pide el servidor y reintenta con una sola conexion, sin rafagas. La interfaz no cambia.",
   "obligatorio": true,
-  "sizeBytes": 361825,
-  "sha256": "9cc56b1ad2e1d564eac8b3dec603e1574ff0a3b0621cf0b5200c0c8f5fbb3490",
-  "size": 361825
+  "sizeBytes": 365921,
+  "sha256": "121e59e53b709fa181442599bbe37d8850e9e5d4290a83ce95ae479f5484a2a5",
+  "size": 365921
 }
