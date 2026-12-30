@@ -1072,6 +1072,40 @@ var Panel={
      publico no lo expone). 1 servidor simple = enlace pelado, igual
      que antes; varios o con datos = JSON {"v":1,"servers":[...]}. */
   embedHost:function(url){return /(dropload|doodstream|dood\.|mixdrop|supervideo|vidsrc|streamtape|filemoon|vidhide|voe\.|upstream)/i.test(String(url||""));},
+  /* v3.92 HTTP solo red local (espejo de la app): IP privada/loopback,
+     localhost o *.local, archivo directo .mp4/.m3u8/.mkv. */
+  isPrivateLocalHost:function(host){
+    var h=String(host||"").trim().toLowerCase();
+    if(h.slice(-1)===".")h=h.slice(0,-1);
+    if(h==="localhost")return true;
+    if(/\.local$/.test(h)){
+      var name=h.slice(0,-6);
+      return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/.test(name);
+    }
+    var parts=h.split(".");
+    if(parts.length!==4)return false;
+    var o=[];
+    for(var i=0;i<4;i++){
+      if(!/^(0|[1-9][0-9]{0,2})$/.test(parts[i]))return false;
+      o.push(parseInt(parts[i],10));
+      if(o[i]>255)return false;
+    }
+    if(o[0]===10||o[0]===127)return true;
+    if(o[0]===172&&o[1]>=16&&o[1]<=31)return true;
+    return o[0]===192&&o[1]===168;
+  },
+  isLocalHttpDirectVideo:function(url){
+    var m=/^http:\/\/([^\/?#@:]+)(?::[0-9]+)?(\/[^?#]*)?(?:[?#]|$)/i.exec(String(url||"").trim());
+    if(!m)return false;
+    if(!Panel.isPrivateLocalHost(m[1]))return false;
+    return /\.(mp4|m3u8|mkv)$/i.test(m[2]||"");
+  },
+  validServerUrl:function(url){
+    var u=String(url||"").trim();
+    if(Panel.embedHost(u)||Panel.isYouTubeUrl(u))return false;
+    if(Panel.isLocalHttpDirectVideo(u))return true;
+    return u.indexOf("https://")===0&&/\.(mp4|m3u8|mkv)(\?|#|$)/i.test(u);
+  },
   parseServers:function(raw){
     var v=String(raw||"").trim();if(!v)return[];
     if(v.charAt(0)==="{"){try{var d=JSON.parse(v);
@@ -1085,7 +1119,7 @@ var Panel={
       '<button class="btn small danger" type="button" onclick="Panel.removeServerRow(this)">Borrar</button></div>'+
       '<label>Nombre (opcional)</label><input class="srvName" placeholder="Ej. Servidor 1" value="'+escA(s.name)+'">'+
       '<label>Link directo MP4 o HLS</label><input class="srvUrl" '+(i===0?'id="movVideoUrl" oninput="Panel.videoUrlTyped()" ':'')+
-      'placeholder="https://…/pelicula.mp4 o https://…/lista.m3u8" value="'+escA(s.url)+'">'+
+      'placeholder="https://…/pelicula.mp4 o http://192.168.…/video.mp4 (red local)" value="'+escA(s.url)+'">'+
       '<div class="srvGrid"><div><label>Idioma (opcional)</label><input class="srvLang" placeholder="Ej. Latino" value="'+escA(s.lang)+'"></div>'+
       '<div><label>Calidad (opcional)</label><input class="srvQuality" placeholder="Ej. 1080p" value="'+escA(s.quality)+'"></div>'+
       '<div><label>Orden</label><input class="srvOrder" type="number" min="1" value="'+escA(s.order||(i+1))+'"></div>'+
@@ -1161,6 +1195,8 @@ var Panel={
     if(/archive\.org\/details\//i.test(url)){Panel.videoUrlTyped();Panel.toast("Ese enlace es de la página (details). Toca Buscar .mp4.");return;}
     if(Panel.embedHost(url)||Panel.isYouTubeUrl(url)){cerca("Ese no es un link directo MP4/HLS. Pega el .mp4 o .m3u8 de tu película.");return;}
     if(/\.m3u8(\?|#|$)/i.test(url)){cerca("Es HLS (.m3u8): se prueba en la app, aquí no se puede.");return;}
+    if(Panel.isLocalHttpDirectVideo(url)){
+      cerca("Es de tu red local: se prueba en la app con la misma Wi-Fi, aquí el navegador lo bloquea. Puedes guardarlo.");return;}
     if(!/^https:\/\//.test(url)||!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)){
       cerca("Pega un enlace directo .mp4 de Internet Archive para probarlo.");return;}
     var modal=$("videoTestModal"),player=$("videoTestPlayer"),msg=$("videoTestMsg");
@@ -1209,6 +1245,13 @@ var Panel={
     if(findBtn)findBtn.hidden=!/archive\.org\/details\//i.test(v);
     if(/archive\.org\/details\//i.test(v)){
       hint.textContent="Ese es el enlace de la página, no sirve para la app. Toca Buscar .mp4 o usa el enlace directo: https://archive.org/download/…/pelicula.mp4";
+      hint.style.color="#ff5252";hint.style.fontWeight="700";
+      hint.hidden=false;
+    } else if(Panel.isLocalHttpDirectVideo(v)){
+      hint.textContent="Enlace de tu red local listo: se reproduce en la app solo con la misma Wi-Fi que ese servidor.";
+      hint.hidden=false;
+    } else if(/^http:\/\//i.test(v)){
+      hint.textContent="Ese http no es de red local y la app lo bloquea. Usa https o la IP local de tu servidor (192.168…).";
       hint.style.color="#ff5252";hint.style.fontWeight="700";
       hint.hidden=false;
     } else if(Panel.isYouTubeUrl(v)){
@@ -2029,8 +2072,8 @@ var Panel={
     var servers=Panel.collectServers(false);
     for(var si=0;si<servers.length;si++){
       var su=servers[si].url;
-      if(Panel.embedHost(su)||Panel.isYouTubeUrl(su)||su.indexOf("https://")!==0||!/\.(mp4|m3u8)(\?|#|$)/i.test(su)){
-        Panel.msg("movMsg","Servidor "+(si+1)+": pega solo un link directo https que termine en .mp4 o .m3u8, de tu propia película. No sirven embeds ni páginas de video.");return;}
+      if(!Panel.validServerUrl(su)){
+        Panel.msg("movMsg","Servidor "+(si+1)+": pega solo un link directo https, o http de tu red local (192.168…), que termine en .mp4, .m3u8 o .mkv, de tu propia película. No sirven embeds ni páginas de video.");return;}
       if((servers[si].season==null)!==(servers[si].episode==null)){
         Panel.msg("movMsg","Servidor "+(si+1)+": en series pon Temporada y Episodio, los dos.");return;}
     }

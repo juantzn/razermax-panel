@@ -1,10 +1,10 @@
 {
-  "versionCode": 112,
-  "versionName": "3.91",
+  "versionCode": 113,
+  "versionName": "3.92",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: retroceder y dar like mas fluido, descargas que se pueden pausar y reanudar, menos revisiones y cuentas guardadas mas seguras. La interfaz no cambia.",
+  "notas": "Razer Max oficial: ahora reproduce videos cortos propios por http solo desde tu red local (192.168...). El http publico sigue bloqueado. La interfaz no cambia.",
   "obligatorio": true,
-  "sizeBytes": 345441,
-  "sha256": "058c25c1b79f7e4d9b7998ae18bdf65ddac07b740c8ca3c4a521d1e5c2f1134d",
-  "size": 345441
+  "sizeBytes": 349537,
+  "sha256": "6027c359de39bcbf7a7717d7babe845dd3cee46e402d5d992dc1bac195f61cf7",
+  "size": 349537
 }
