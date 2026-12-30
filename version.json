@@ -1,10 +1,10 @@
 {
-  "versionCode": 114,
-  "versionName": "3.93",
+  "versionCode": 115,
+  "versionName": "3.94",
   "apkUrl": "https://drive.usercontent.google.com/download?id=1gvSlFbguY5fuSP20vHWhqB3VLgbz2B3a&export=download&confirm=t",
-  "notas": "Razer Max oficial: los videos HTTPS cargan mas rapido y se traban menos (pedazos mas grandes, rescate de pedazo lento y mas buffer en Wi-Fi). La interfaz no cambia.",
+  "notas": "Razer Max oficial: multiidiomas en Audio y subtitulos (Espanol/Ingles con nombre claro, subtitulos si o no) y recuerda tu idioma elegido. La interfaz no cambia.",
   "obligatorio": true,
-  "sizeBytes": 349537,
-  "sha256": "0c6e25a2422aa77ea0f8e3e1ede8b1a24092f42bc8532275c8ffb9f1ea9ed220",
-  "size": 349537
+  "sizeBytes": 353633,
+  "sha256": "b8cb539fda053b85b0454562bbfda02a1ba8a7e98c1d99f8667d73629287e8fa",
+  "size": 353633
 }
